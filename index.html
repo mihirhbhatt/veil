@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1114">
+  <meta name="description" content="Veil — a local-first private AI workspace prototype">
+  <title>Veil — Private AI Workspace</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none"><path d="M20 3.5 33 8v10.3c0 8.1-5.3 14.7-13 18.2-7.7-3.5-13-10.1-13-18.2V8l13-4.5Z" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 20.2 18 25l9-10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="brand-copy"><strong>veil</strong><span>PRIVATE AI WORKSPACE</span></div>
+      </div>
+
+      <button class="new-chat-button" id="newChatBtn" type="button">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+        <span>New private chat</span>
+        <kbd>⌘ K</kbd>
+      </button>
+
+      <div class="side-section-label">WORKSPACE</div>
+      <button class="nav-item active" type="button" aria-current="page">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h8"/><circle cx="15.4" cy="14.5" r="1.2"/></svg>
+        <span>Private chat</span>
+        <span class="nav-live-dot"></span>
+      </button>
+      <div class="side-section-label recent-label">RECENT</div>
+      <div class="recent-session" id="recentSession">
+        <span class="recent-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h8M4 14.5h6"/></svg></span>
+        <span id="recentTitle">No saved chats</span>
+      </div>
+      <p class="recent-hint">This prototype keeps chats in memory only.</p>
+
+      <div class="sidebar-spacer"></div>
+      <div class="privacy-card">
+        <div class="privacy-card-top"><span class="privacy-mini-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 16 4.6v4.8c0 3.7-2.5 6.8-6 8.1-3.5-1.3-6-4.4-6-8.1V4.6l6-2.1Z"/><path d="m7.2 9.8 1.8 1.8 3.8-4"/></svg></span><span class="privacy-status-label">PRIVACY ENGINE</span><span class="pulse-dot"></span></div>
+        <strong id="privacyCardTitle">On-device redaction</strong>
+        <p id="privacyCardText">Your alias map stays in this tab.</p>
+        <div class="privacy-card-foot"><span class="tiny-lock"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="6" width="9" height="6" rx="1.5"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6"/></svg></span> SESSION-ONLY VAULT</div>
+      </div>
+      <div class="sidebar-bottom"><span class="version-mark">V</span><span>VEIL LABS</span><span class="version-number">MVP 0.1</span></div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="topbar-title">
+          <div class="crumbs"><span>Workspace</span><span class="crumb-slash">/</span><strong>Private chat</strong></div>
+          <div class="topbar-subtitle">A safe space to think out loud.</div>
+        </div>
+        <div class="topbar-actions">
+          <div class="runtime-pill" id="runtimePill"><span class="runtime-dot"></span><span id="runtimeLabel">Checking runtime…</span></div>
+          <button class="icon-button" id="settingsBtn" aria-label="Connection settings" title="Connection settings" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.5"/><path d="M16.2 11.7a6.4 6.4 0 0 0 0-3.4l1.1-.8-1.5-2.6-1.3.5a6.7 6.7 0 0 0-2.9-1.7L11.4 2H8.5l-.2 1.7a6.7 6.7 0 0 0-2.9 1.7l-1.3-.5-1.5 2.6 1.1.8a6.4 6.4 0 0 0 0 3.4l-1.1.8 1.5 2.6 1.3-.5a6.7 6.7 0 0 0 2.9 1.7l.2 1.7h2.9l.2-1.7a6.7 6.7 0 0 0 2.9-1.7l1.3.5 1.5-2.6-1.1-.8Z"/></svg>
+          </button>
+          <button class="avatar-button" id="clearSessionBtn" type="button" title="Clear this session">A</button>
+        </div>
+      </header>
+
+      <div class="hosted-banner hidden" id="hostedBanner" role="status">
+        <span class="banner-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 18 17H2L10 2.5Z"/><path d="M10 7v4.5M10 14.2v.1"/></svg></span>
+        <div><strong>Hosted preview · use sample text only</strong><span>Model calls are disabled here. Redaction runs in this tab; use the local setup for private model testing.</span></div>
+        <button type="button" id="dismissBanner" aria-label="Dismiss preview notice">×</button>
+      </div>
+
+      <div class="content-scroll" id="contentScroll">
+        <section class="welcome" id="welcomePanel">
+          <div class="welcome-orbit" aria-hidden="true"><div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div><div class="orbit-center"><svg viewBox="0 0 48 48" fill="none"><path d="M24 5 39 10.2v11.9c0 9.3-6.1 16.8-15 20.9C15.1 38.9 9 31.4 9 22.1V10.2L24 5Z" stroke="currentColor" stroke-width="1.8"/><path d="m17 23.5 4.5 4.5L31 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="orbit-spark spark-a"></span><span class="orbit-spark spark-b"></span></div>
+          <div class="welcome-eyebrow"><span class="eyebrow-line"></span> PRIVATE BY DESIGN <span class="eyebrow-line"></span></div>
+          <h1>Think freely.<br><span>Share carefully.</span></h1>
+          <p class="welcome-copy">Veil checks for sensitive details before your prompt reaches a model. Originals stay in your session; the model only sees safe placeholders.</p>
+          <div class="workflow-strip">
+            <div class="workflow-step"><span class="step-number">01</span><span>Detect locally</span></div><span class="workflow-arrow">→</span><div class="workflow-step"><span class="step-number">02</span><span>Replace details</span></div><span class="workflow-arrow">→</span><div class="workflow-step"><span class="step-number">03</span><span>Restore reply</span></div>
+          </div>
+          <div class="sample-heading"><span>TRY A SAMPLE</span><span class="sample-heading-rule"></span><span class="sample-safe">SYNTHETIC TEXT</span></div>
+          <div class="sample-grid">
+            <button class="sample-card" type="button" data-sample="reply"><span class="sample-card-icon icon-mint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13v9h-13z"/><path d="m4 6 6 5 6-5"/></svg></span><span class="sample-card-copy"><strong>Draft a reply</strong><small>Mask contact details</small></span><span class="sample-arrow">↗</span></button>
+            <button class="sample-card" type="button" data-sample="notes"><span class="sample-card-icon icon-blue"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h7l3 3v10H5z"/><path d="M12 3.5v3h3M7.5 10h5M7.5 13h5"/></svg></span><span class="sample-card-copy"><strong>Summarize notes</strong><small>Keep a client private</small></span><span class="sample-arrow">↗</span></button>
+          </div>
+          <div class="manual-tip"><span class="tip-star">✳</span><span>Some labeled names are detected. Select missed names or details and choose <b>Mask selection</b>.</span></div>
+        </section>
+
+        <section class="chat-thread hidden" id="chatThread" aria-live="polite"></section>
+      </div>
+
+      <footer class="composer-area">
+        <section class="preview-panel hidden" id="previewPanel" aria-live="polite">
+          <div class="preview-panel-head">
+            <div class="preview-title-wrap"><span class="preview-shield"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 16 4.6v4.8c0 3.7-2.5 6.8-6 8.1-3.5-1.3-6-4.4-6-8.1V4.6l6-2.1Z"/><path d="m7.2 9.8 1.8 1.8 3.8-4"/></svg></span><div><strong>Outbound privacy check</strong><span id="previewSubtitle">Review what the model will receive.</span></div></div>
+            <button class="text-button" id="closePreview" type="button">Close</button>
+          </div>
+          <div class="preview-entities" id="previewEntities"></div>
+          <pre class="safe-prompt" id="safePrompt"></pre>
+          <div class="preview-panel-foot"><span class="preview-foot-note"><span class="tiny-lock"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="6" width="9" height="6" rx="1.5"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6"/></svg></span>Only this sanitized text is sent in local/API mode.</span><button class="copy-button" id="copySafeBtn" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="1.5"/><path d="M13 7V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v8A1.5 1.5 0 0 0 4.5 14H7"/></svg>Copy safe text</button></div>
+        </section>
+
+        <div class="manual-mask-row">
+          <div class="manual-explainer"><span class="manual-dot"></span><span><strong>Names and custom details?</strong> Select text in your draft to mask it manually.</span></div>
+          <button class="mask-selection-button" id="maskSelectionBtn" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 16 4.6v4.8c0 3.7-2.5 6.8-6 8.1-3.5-1.3-6-4.4-6-8.1V4.6l6-2.1Z"/><path d="m7.2 9.8 1.8 1.8 3.8-4"/></svg>Mask selection</button>
+        </div>
+        <div class="manual-chips hidden" id="manualChips"></div>
+
+        <div class="composer-box">
+          <textarea id="promptInput" rows="2" placeholder="Ask something privately…" aria-label="Message to the model"></textarea>
+          <div class="composer-toolbar">
+            <div class="composer-meta"><span class="composer-shield"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 13 3.8v4c0 3.1-2.1 5.7-5 6.8-2.9-1.1-5-3.7-5-6.8v-4L8 2Z"/><path d="m5.7 7.8 1.5 1.5 3.1-3.2"/></svg></span><span>Scanned in this tab</span><span class="meta-divider">·</span><span id="detectCount">No identifiers found</span></div>
+            <div class="composer-actions"><button class="preview-action" id="previewBtn" type="button">Preview redactions</button><button class="send-button" id="sendBtn" type="button" disabled><span id="sendLabel">Review prompt</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M10 4l6 6-6 6"/></svg></button></div>
+          </div>
+        </div>
+        <div class="composer-caption"><span>Enter to review <kbd>↵</kbd> <span class="caption-gap">·</span> Shift + Enter for a new line</span><span class="memory-caption"><span class="memory-led"></span>Not saved to disk</span></div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="settingsBackdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <section class="settings-modal">
+      <div class="modal-top"><span class="modal-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.5"/><path d="M16.2 11.7a6.4 6.4 0 0 0 0-3.4l1.1-.8-1.5-2.6-1.3.5a6.7 6.7 0 0 0-2.9-1.7L11.4 2H8.5l-.2 1.7a6.7 6.7 0 0 0-2.9 1.7l-1.3-.5-1.5 2.6 1.1.8a6.4 6.4 0 0 0 0 3.4l-1.1.8 1.5 2.6 1.3-.5a6.7 6.7 0 0 0 2.9 1.7l.2 1.7h2.9l.2-1.7a6.7 6.7 0 0 0 2.9-1.7l1.3.5 1.5-2.6-1.1-.8Z"/></svg></span><button class="modal-close" id="closeSettings" type="button" aria-label="Close settings">×</button></div>
+      <p class="modal-eyebrow">MODEL CONNECTION</p>
+      <h2 id="settingsTitle">Your provider, your choice.</h2>
+      <p class="modal-description">The browser privacy pipeline is independent of the model. A local backend skill API is also available for CLI and agent workflows.</p>
+      <div class="connection-card"><div class="connection-card-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M3.5 10h13M10 3.5c1.8 1.8 2.6 4 2.6 6.5s-.8 4.7-2.6 6.5c-1.8-1.8-2.6-4-2.6-6.5s.8-4.7 2.6-6.5Z"/></svg></div><div><span class="connection-label">ACTIVE ROUTE</span><strong id="connectionName">Checking…</strong><small id="connectionModel">—</small></div><span class="connection-state" id="connectionState">…</span></div>
+      <div class="modal-info" id="settingsRuntimeText"></div>
+      <div class="settings-next"><span class="settings-next-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12v11H4z"/><path d="M7 8h6M7 11h4"/></svg></span><div><strong>Setup guide</strong><span>Local launch, Ollama, and optional API configuration.</span></div><a href="/README.md" target="_blank" rel="noreferrer">Open <span>↗</span></a></div>
+      <div class="settings-next skills-next"><span class="settings-next-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4.5h10v11H5z"/><path d="M8 8 6.5 10 8 12M12 8l1.5 2-1.5 2M10.8 7.5 9.2 12.5"/></svg></span><div><strong>Backend agent skills</strong><span>inspect · cloak · uncloak · audit</span></div><div class="skill-links"><a href="/api/skills" target="_blank" rel="noreferrer">Schema <span>↗</span></a><a href="/api/skills/examples" target="_blank" rel="noreferrer">Examples <span>↗</span></a></div></div>
+      <div class="settings-next security-next"><span class="settings-next-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 16 4.6v4.8c0 3.7-2.5 6.8-6 8.1-3.5-1.3-6-4.4-6-8.1V4.6l6-2.1Z"/><path d="m7.2 9.8 1.8 1.8 3.8-4"/></svg></span><div><strong>Security readiness</strong><span>Local checks · Canada privacy profile</span></div><a href="/security.html" target="_blank" rel="noreferrer">Report <span>↗</span></a></div>
+      <div class="modal-bottom"><span class="tiny-lock"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="6" width="9" height="6" rx="1.5"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6"/></svg></span>Veil does not persist chats or the alias map.</div>
+    </section>
+  </div>
+  <div class="toast hidden" id="toast" role="status"></div>
+
+  <script src="/privacy.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

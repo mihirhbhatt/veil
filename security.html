@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1114">
+  <title>Security readiness · Veil</title>
+  <link rel="stylesheet" href="/security-report.css">
+  <script src="/security-report.js" defer></script>
+</head>
+<body>
+  <div class="report-shell">
+    <header class="report-header">
+      <a class="back-link" href="/" aria-label="Back to Veil workspace">← <span>Back to workspace</span></a>
+      <div class="report-brand"><span class="report-mark">V</span><span>VEIL <i>/</i> SECURITY CENTER</span></div>
+      <a class="json-link" href="/api/security/checks" target="_blank" rel="noreferrer">View JSON <span>↗</span></a>
+    </header>
+
+    <main class="report-main">
+      <section class="report-intro">
+        <div class="report-eyebrow"><span class="eyebrow-dot"></span>PROTOTYPE SECURITY SELF-CHECK</div>
+        <h1>Security &amp; compliance<br><span>readiness report</span></h1>
+        <p>Local configuration checks and known commercial-readiness gaps for the selected deployment profile. This is not a certification or legal assessment.</p>
+        <div class="profile-row" id="profileRow"><span class="profile-chip">Loading profile…</span></div>
+      </section>
+
+      <section class="overall-card" id="overallCard" aria-live="polite">
+        <div class="overall-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v6.2c0 4.9-3.3 8.4-8 10.8-4.7-2.4-8-5.9-8-10.8V6l8-3Z"/><path d="M12 8v5M12 16h.01"/></svg></div>
+        <div class="overall-copy"><span class="overline">CURRENT DISPOSITION</span><strong id="overallText">Running checks…</strong><p id="summaryText">Fetching local server configuration.</p></div>
+        <div class="overall-badges" id="summaryBadges"></div>
+      </section>
+
+      <div class="section-heading"><div><span class="section-eyebrow">CONTROL REVIEW</span><h2>Checks and gaps</h2></div><span class="run-time" id="runTime">—</span></div>
+      <section class="control-list" id="controlList" aria-live="polite"><div class="loading-row">Loading security controls…</div></section>
+
+      <div class="section-heading framework-heading"><div><span class="section-eyebrow">FRAMEWORK SCOPE &amp; EVIDENCE</span><h2>Compliance and assurance matrix</h2></div><span class="run-time">Applicability review required</span></div>
+      <p class="tracker-notice" id="trackerNotice" role="status">Manual checklist only: statuses are stored in this browser when storage is available, never uploaded; entries are unverified. Do not enter evidence or sensitive data.</p>
+      <section class="framework-grid" id="frameworkGrid" aria-live="polite"><div class="loading-row">Loading framework matrix…</div></section>
+
+      <section class="next-steps">
+        <div class="next-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12v11H4z"/><path d="M7 8h6M7 11h4"/></svg></div>
+        <div><span class="section-eyebrow">NEXT</span><h2>Before a commercial pilot</h2><p>Complete the Canada privacy/legal scope review, detection evaluation, protected audit design, signed release pipeline, and independent security test.</p></div>
+        <div class="next-links"><a href="/docs/compliance-readiness-canada.md" target="_blank" rel="noreferrer">Canada checklist <span>↗</span></a><a href="/docs/compliance-frameworks.md" target="_blank" rel="noreferrer">Framework matrix <span>↗</span></a></div>
+      </section>
+
+      <footer class="report-footer"><span>Veil MVP · Local app / Canada / mixed-data profile</span><span>Automated self-check only · Not legal advice or security assurance</span></footer>
+    </main>
+  </div>
+</body>
+</html>
