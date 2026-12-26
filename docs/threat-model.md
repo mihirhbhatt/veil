@@ -29,7 +29,7 @@
 | Raw prompt in logs | HTTP access logs disabled; audit records metadata only. | Verify OS/service-manager, crash, proxy, endpoint-security, and provider logs; add privacy-safe logging tests. |
 | Vault leakage or stale mappings | Vaults held in memory with TTL and cleared on restart. | Memory cannot guarantee zeroization; decide whether encrypted OS-backed storage is needed and test crash/dump behavior. |
 | API credential exposure | API key read by local server environment, not browser storage. | Move secrets to OS keychain/secret manager; document rotation; guard debug dumps and process environments. |
-| Malicious/compromised dependency or update | No external runtime dependency for the Python backend. | Add SBOM, dependency and static analysis, reproducible/signed builds, code review, update verification, and vulnerability response. |
+| Malicious/compromised dependency or update | The Python backend invokes the shared detector using a locally installed Node.js runtime. | Verify runtime provenance and updates; add SBOM, dependency and static analysis, reproducible/signed builds, code review, update verification, and vulnerability response. |
 | Unauthorized access by another local process/user | Loopback boundary and OS account isolation only. | Loopback is not authentication. Add OS user/session binding, secure local IPC, or explicit client authentication before shared-device/managed deployment. |
 | Compliance or audit evidence overstated | Self-check report always states prototype-only; no compliance badge. | Complete legal/privacy scope, PIA, independent security review, durable audit controls, and claim review. |
 

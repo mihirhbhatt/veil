@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome to Veil</title>
+  <link rel="icon" href="../icons/icon48.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1114; --surface: #101c20; --line: rgba(190,228,218,.14);
+      --text: #e7f1ed; --muted: #9aaea7; --dim: #8fa89e;
+      --mint: #b4f1d4; --mint-strong: #79d7ad; --amber: #eccd91;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(ellipse at 70% 8%, rgba(36,80,70,.14), transparent 45%), var(--bg); color: var(--text); line-height: 1.55; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 24px 72px; }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 34px; }
+    .brand img { border-radius: 12px; }
+    .brand strong { font-size: 26px; letter-spacing: -.05em; }
+    .brand span { display: block; font-size: 9px; letter-spacing: .16em; color: var(--dim); font-weight: 700; }
+    h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -.02em; }
+    h1 span { color: var(--mint-strong); }
+    .lede { color: var(--muted); max-width: 56ch; margin: 0 0 30px; font-size: 16.5px; }
+    .steps { display: grid; gap: 14px; margin-bottom: 28px; }
+    @media (min-width: 680px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .num { font-family: ui-monospace, monospace; color: var(--mint-strong); font-size: 12px; margin-bottom: 8px; }
+    .card h2 { font-size: 16px; margin: 0 0 6px; }
+    .card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+    code { font-family: ui-monospace, monospace; font-size: .92em; color: var(--mint); }
+    .privacy { border: 1px solid rgba(121,215,173,.3); border-radius: 14px; padding: 18px 20px; margin-bottom: 30px; background: rgba(121,215,173,.05); }
+    .privacy h2 { margin: 0 0 8px; font-size: 16px; }
+    .privacy ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+    .privacy li { margin: 3px 0; }
+    .try { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-block; padding: 11px 18px; border-radius: 10px; border: 1px solid rgba(180,241,212,.35); color: var(--mint); text-decoration: none; font-weight: 650; font-size: 14px; }
+    .btn.primary { background: var(--mint-strong); border-color: var(--mint-strong); color: #0b1114; }
+    .sites { margin-top: 18px; color: var(--dim); font-size: 12.5px; font-family: ui-monospace, monospace; }
+    a:focus-visible { outline: 2px solid var(--mint-strong); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <img src="../icons/icon48.png" alt="" width="44" height="44">
+      <div><strong>veil</strong><span>PRIVATE AI, EVERYWHERE</span></div>
+    </div>
+    <h1>Think freely.<br><span>Share carefully.</span></h1>
+    <p class="lede">Veil now lives in your AI chat tabs. It watches the message box on supported sites, catches emails, phone numbers, cards, government IDs and credentials <strong>on your device</strong>, and replaces them with safe tokens like <code>[EMAIL_1]</code> before anything is sent.</p>
+
+    <div class="steps">
+      <section class="card">
+        <div class="num">01</div>
+        <h2>Type as usual</h2>
+        <p>Use ChatGPT, Claude, Gemini, DeepSeek, Qwen, Meta AI, Grok and other major AI chats — or any AI site (including a localhost Ollama UI) you add in the popup — exactly as you do now. A small Veil badge sits above the message box.</p>
+      </section>
+      <section class="card">
+        <div class="num">02</div>
+        <h2>Veil catches risks locally</h2>
+        <p>The same detection engine as the Veil web app scans your draft in the tab. Nothing is uploaded to check it.</p>
+      </section>
+      <section class="card">
+        <div class="num">03</div>
+        <h2>Cloak, then send</h2>
+        <p>Hit Enter and Veil pauses with a plain-language warning. Cloak &amp; send, edit, or send the original — you decide. Restore tokens in any reply from the Veil panel.</p>
+      </section>
+    </div>
+
+    <section class="privacy">
+      <h2>Private by design</h2>
+      <ul>
+        <li>Scans locally — no accounts, no telemetry, no network calls</li>
+        <li>The session vault (original ↔ token) lives only in tab memory and is discarded on close</li>
+        <li>Credentials are permanently masked, never tokenized or stored</li>
+        <li>Only your settings and simple counters are saved — never prompt text, file contents, or found values</li>
+        <li>Attachments (Word, PDF, text) are scanned on-device before sending; confidential wording, ID numbers and secret formats worldwide are caught too</li>
+      </ul>
+    </section>
+
+    <div class="try">
+      <a class="btn primary" href="https://chatgpt.com" target="_blank" rel="noreferrer">Try it on ChatGPT</a>
+      <a class="btn" href="https://claude.ai" target="_blank" rel="noreferrer">Claude</a>
+      <a class="btn" href="https://gemini.google.com" target="_blank" rel="noreferrer">Gemini</a>
+      <a class="btn" href="https://github.com/mihirhbhatt/veil/tree/main/extension" target="_blank" rel="noreferrer">Extension source ↗</a>
+    </div>
+    <p class="sites">Tip: select any name or detail in your draft and choose “Mask selection with Veil”, or right-click → “Veil: mask this selection”.</p>
+  </main>
+</body>
+</html>

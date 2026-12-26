@@ -1,0 +1,131 @@
+{
+  "manifest_version": 3,
+  "name": "Veil — Cloak sensitive data before AI",
+  "short_name": "Veil",
+  "version": "0.4.0",
+  "description": "Cloaks emails, cards, credentials, IDs and confidential wording locally before they reach AI chats (ChatGPT, Claude, Gemini, DeepSeek, Qwen, Meta AI, Grok…). Nothing leaves your device.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*",
+    "https://gemini.google.com/*",
+    "https://perplexity.ai/*",
+    "https://www.perplexity.ai/*",
+    "https://copilot.microsoft.com/*",
+    "https://chat.deepseek.com/*",
+    "https://chat.qwen.ai/*",
+    "https://meta.ai/*",
+    "https://www.meta.ai/*",
+    "https://grok.com/*",
+    "https://www.grok.com/*",
+    "https://lechat.mistral.ai/*",
+    "https://poe.com/*",
+    "https://huggingface.co/chat/*",
+    "https://kimi.com/*",
+    "https://www.kimi.com/*",
+    "https://lmarena.ai/*",
+    "https://doubao.com/*",
+    "https://you.com/*",
+    "https://www.you.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://perplexity.ai/*",
+        "https://www.perplexity.ai/*",
+        "https://copilot.microsoft.com/*",
+        "https://chat.deepseek.com/*",
+        "https://chat.qwen.ai/*",
+        "https://meta.ai/*",
+        "https://www.meta.ai/*",
+        "https://grok.com/*",
+        "https://www.grok.com/*",
+        "https://lechat.mistral.ai/*",
+        "https://poe.com/*",
+        "https://huggingface.co/chat/*",
+        "https://kimi.com/*",
+        "https://www.kimi.com/*",
+        "https://lmarena.ai/*",
+        "https://doubao.com/*",
+        "https://you.com/*",
+        "https://www.you.com/*"
+      ],
+      "js": [
+        "src/privacy.js",
+        "src/docx.js",
+        "src/pdf.js",
+        "src/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "Veil — cloak sensitive data before AI",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/icon48.png",
+        "src/secure-composer.html",
+        "src/secure-composer.css",
+        "src/secure-composer.js"
+      ],
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://perplexity.ai/*",
+        "https://www.perplexity.ai/*",
+        "https://copilot.microsoft.com/*",
+        "https://*/*",
+        "https://chat.deepseek.com/*",
+        "https://chat.qwen.ai/*",
+        "https://meta.ai/*",
+        "https://www.meta.ai/*",
+        "https://grok.com/*",
+        "https://www.grok.com/*",
+        "https://lechat.mistral.ai/*",
+        "https://poe.com/*",
+        "https://huggingface.co/*",
+        "https://kimi.com/*",
+        "https://www.kimi.com/*",
+        "https://lmarena.ai/*",
+        "https://doubao.com/*",
+        "https://you.com/*",
+        "https://www.you.com/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; base-uri 'none'"
+  },
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ]
+}

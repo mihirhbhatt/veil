@@ -1,0 +1,1214 @@
+<!doctype html>
+<!-- ==========================================================================
+  Veil — landing page (GitHub Pages: publish the site/ folder)
+  Fully self-contained: inline CSS, inline SVG mark, and Veil's real privacy
+  engine inlined between the VEIL_ENGINE markers for the live demo below.
+  After editing ../privacy.js run:  node extension/scripts/sync-engine.mjs
+  The page makes no third-party requests.
+============================================================================ -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veil — Cloak sensitive data before it reaches AI</title>
+  <meta name="description" content="Veil is a local-first Chrome extension and web app that detects emails, cards, credentials, names and government IDs on your device, then replaces them with safe tokens before they reach an AI model. No accounts, no logging, no network calls.">
+  <link rel="icon" type="image/png" href="assets/logo-mark.png">
+  <meta property="og:title" content="Veil — Think freely. Share carefully.">
+  <meta property="og:description" content="Cloak sensitive data locally before it reaches ChatGPT, Claude or Gemini. Credentials permanently masked. Session-only vault.">
+  <meta property="og:type" content="website">
+  <style>
+    :root {
+      --ink-bg: #0b1114;
+      --ink-bg-2: #0d171b;
+      --surface-dark: #101c20;
+      --mint: #b4f1d4;
+      --mint-strong: #79d7ad;
+      --teal: #59b89f;
+      --amber: #eccd91;
+      --danger: #e0674f;
+      --text-dark: #e7f1ed;
+      --muted-dark: #9aaea7;
+      --paper: #f6f5f1;
+      --surface: #ffffff;
+      --text: #14201d;
+      --muted: #55635e;
+      --border: #e2e0d9;
+      --accent: #1f7a5c;
+      --accent-soft: #e6f3ec;
+      --critical-fg: #9c4232;
+      --critical-bg: #f9e8e3;
+      --font-ui: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 16px;
+      --shadow: 0 14px 44px rgba(11, 17, 20, 0.13);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+    body { font-family: var(--font-ui); background: var(--paper); color: var(--text); line-height: 1.55; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 76px 0; }
+    h1, h2, h3 { line-height: 1.14; letter-spacing: -0.018em; }
+    a { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--mint-strong); outline-offset: 3px; border-radius: 6px; }
+    .kicker { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    .section-title { font-size: clamp(27px, 3.6vw, 37px); font-weight: 800; text-align: center; margin-bottom: 12px; }
+    .section-sub { text-align: center; color: var(--muted); max-width: 62ch; margin: 0 auto 42px; }
+    .btn { display: inline-block; font-weight: 700; font-size: 15.5px; border-radius: 11px; padding: 13px 22px; text-decoration: none; border: 1px solid transparent; cursor: pointer; font-family: inherit; }
+    .btn--primary { background: var(--mint-strong); color: #0b1114; }
+    .btn--primary:hover { background: var(--mint); }
+    .btn--ghost-light { border-color: rgba(180, 241, 212, 0.35); color: var(--text-dark); background: transparent; }
+    .btn--ghost-light:hover { border-color: var(--mint-strong); }
+    .btn--ghost { border-color: var(--border); color: var(--text); background: var(--surface); }
+    .btn--ghost:hover { border-color: var(--accent); }
+    .btn--small { padding: 9px 15px; font-size: 13.5px; }
+    .mono { font-family: var(--font-mono); }
+    .mark { width: 30px; height: 30px; flex: 0 0 auto; border-radius: 9px; }
+
+    /* ---- nav ---- */
+    .nav { position: sticky; top: 0; z-index: 50; background: rgba(11, 17, 20, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(190, 228, 218, 0.12); }
+    .nav__in { display: flex; align-items: center; gap: 26px; height: 62px; }
+    .nav__brand { display: flex; align-items: center; gap: 10px; color: var(--text-dark); text-decoration: none; font-weight: 800; font-size: 19px; letter-spacing: -0.04em; margin-right: auto; }
+    .nav__brand small { display: block; font-size: 8px; letter-spacing: 0.16em; color: var(--muted-dark); font-weight: 700; line-height: 1; margin-top: 2px; }
+    .nav__links { display: flex; gap: 22px; align-items: center; }
+    .nav__links a { color: #c7d9d1; text-decoration: none; font-size: 14.5px; font-weight: 500; }
+    .nav__links a:hover { color: var(--mint); }
+    .nav .btn { color: #0b1114; }
+    @media (max-width: 860px) { .nav__links a:not(.btn) { display: none; } }
+
+    /* ---- hero (dark, Veil shell) ---- */
+    .hero { background: radial-gradient(ellipse at 78% 8%, rgba(36, 80, 70, 0.35), transparent 46%), radial-gradient(ellipse at 12% 95%, rgba(121, 215, 173, 0.08), transparent 40%), var(--ink-bg); color: var(--text-dark); padding: 72px 0 84px; }
+    .hero__grid { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 52px; align-items: center; }
+    @media (max-width: 920px) { .hero__grid { grid-template-columns: 1fr; } }
+    .hero__pill { display: inline-flex; gap: 8px; align-items: center; background: rgba(121, 215, 173, 0.12); border: 1px solid rgba(121, 215, 173, 0.3); color: var(--mint); font-family: var(--font-mono); font-size: 12px; padding: 6px 13px; border-radius: 999px; margin-bottom: 22px; }
+    .hero h1 { font-size: clamp(36px, 5.2vw, 56px); font-weight: 800; margin-bottom: 18px; }
+    .hero h1 .next { color: var(--mint-strong); }
+    .hero p.lede { font-size: 17.5px; color: var(--muted-dark); max-width: 48ch; margin-bottom: 28px; }
+    .hero p.lede strong { color: var(--text-dark); }
+    .hero p.lede code { font-family: var(--font-mono); font-size: 0.86em; color: var(--mint); }
+    .hero__ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .hero__chips { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted-dark); }
+    .hero__chips b { color: var(--mint-strong); font-weight: 600; }
+
+    /* hero mock (static illustration of the extension warning) */
+    .mock { background: var(--surface-dark); border: 1px solid rgba(236, 205, 145, 0.35); border-radius: var(--radius); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45); padding: 20px; max-width: 440px; margin-left: auto; }
+    @media (max-width: 920px) { .mock { margin: 0 auto; } }
+    .mock__head { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; color: var(--amber); letter-spacing: 0.06em; font-family: var(--font-mono); }
+    .mock__found { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: #fff; background: var(--danger); padding: 3px 9px; border-radius: 999px; letter-spacing: 0; }
+    .mock h3 { font-size: 19px; margin: 13px 0 6px; color: var(--text-dark); }
+    .mock__sub { font-size: 13px; color: var(--muted-dark); margin-bottom: 14px; }
+    .mock__rows { border: 1px solid rgba(190, 228, 218, 0.14); border-radius: 10px; overflow: hidden; }
+    .mock__row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid rgba(190, 228, 218, 0.09); font-size: 13px; color: var(--text-dark); background: rgba(255, 255, 255, 0.02); }
+    .mock__row:last-child { border-bottom: none; }
+    .mock__row code { margin-left: auto; font-family: var(--font-mono); font-size: 11.5px; color: var(--mint); background: rgba(121, 215, 173, 0.12); padding: 2px 8px; border-radius: 6px; }
+    .mock__row code.cred { color: #ffd9d2; background: rgba(224, 103, 79, 0.22); }
+    .mock__note { display: flex; gap: 8px; font-size: 12px; color: var(--mint); background: rgba(121, 215, 173, 0.09); border-radius: 9px; padding: 9px 12px; margin: 13px 0; }
+    .mock__cta { display: block; text-align: center; background: var(--mint-strong); color: #0b1114; font-weight: 700; border-radius: 10px; padding: 12px; text-decoration: none; font-size: 14px; }
+    .mock__foot { display: flex; justify-content: space-between; font-size: 12.5px; margin-top: 10px; color: var(--muted-dark); }
+    .mock__foot span:first-child { color: #f0b3a6; }
+
+    /* ---- live demo ---- */
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 920px) { .demo-grid { grid-template-columns: 1fr; } }
+    .demo-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .demo-card h3 { font-size: 15px; margin-bottom: 4px; }
+    .demo-card .hint { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    textarea.demo-input { width: 100%; min-height: 168px; resize: vertical; border: 1px solid var(--border); border-radius: 11px; padding: 13px 14px; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; color: var(--text); background: #fdfcf9; }
+    textarea.demo-input:focus { outline: 3px solid rgba(121, 215, 173, 0.55); outline-offset: 1px; border-color: var(--teal); }
+    .demo-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .findings { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+    .finding { font-family: var(--font-mono); font-size: 11.5px; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(31, 122, 92, 0.25); padding: 4px 10px; border-radius: 999px; }
+    .finding.cred { background: var(--critical-bg); color: var(--critical-fg); border-color: rgba(156, 66, 50, 0.3); }
+    .safe-out { font-family: var(--font-mono); font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; background: var(--ink-bg); color: #cfe0d8; border-radius: 11px; padding: 15px 16px; min-height: 120px; }
+    .safe-out mark { background: rgba(121, 215, 173, 0.22); color: var(--mint); border-radius: 5px; padding: 1px 4px; }
+    .safe-out mark.credmark { background: rgba(224, 103, 79, 0.3); color: #ffd9d2; }
+    .demo-note { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+    .demo-note.warn { color: var(--critical-fg); font-weight: 600; }
+    .restored-wrap { margin-top: 14px; }
+    .restored-wrap[hidden] { display: none; }
+
+    /* ---- dark band ---- */
+    .band { background: var(--ink-bg); color: var(--text-dark); border-radius: calc(var(--radius) + 4px); padding: 46px 42px; box-shadow: var(--shadow); }
+    .band .kicker { color: var(--mint-strong); }
+    .band h2 { font-size: clamp(25px, 3vw, 34px); font-weight: 800; margin-bottom: 10px; }
+    .band p { color: var(--muted-dark); max-width: 58ch; }
+    .band__checks { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+    .band__check { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(190, 228, 218, 0.16); border-radius: 999px; padding: 9px 16px; font-size: 13.5px; font-weight: 600; }
+    .band__check::before { content: "✓ "; color: var(--mint-strong); font-weight: 800; }
+
+    /* ---- cards / steps / features ---- */
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    @media (max-width: 960px) { .grid3, .grid4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px) { .grid3, .grid4 { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+    .card:hover { border-color: rgba(31, 122, 92, 0.4); }
+    .card__num { font-family: var(--font-mono); color: var(--accent); font-size: 13px; margin-bottom: 10px; font-weight: 600; }
+    .card h3 { font-size: 17px; margin-bottom: 7px; }
+    .card p { font-size: 14.5px; color: var(--muted); }
+    .card p code { font-family: var(--font-mono); font-size: 0.88em; color: var(--accent); }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+    .chip { font-family: var(--font-mono); font-size: 11px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 3px 10px; }
+    .feat-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--ink-bg); display: grid; place-items: center; margin-bottom: 13px; }
+    .feat-icon svg { width: 20px; height: 20px; stroke: var(--mint-strong); }
+
+    /* ---- detects table ---- */
+    .detects { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .detects__row { display: grid; grid-template-columns: 210px 1fr; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--border); align-items: baseline; }
+    .detects__row:last-child { border-bottom: none; }
+    .detects__row .t { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--accent); }
+    .detects__row .d { font-size: 14px; color: var(--muted); }
+    .detects__row .d code { font-family: var(--font-mono); font-size: 12px; color: var(--text); background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; }
+    @media (max-width: 640px) { .detects__row { grid-template-columns: 1fr; gap: 3px; } }
+    .honest { margin-top: 16px; font-size: 13.5px; color: var(--muted); background: var(--surface); border: 1px dashed rgba(31, 122, 92, 0.45); border-radius: 11px; padding: 13px 18px; }
+
+    /* ---- ecosystem code ---- */
+    .eco { background: var(--ink-bg); border-radius: calc(var(--radius) + 4px); padding: 44px 42px; color: var(--text-dark); }
+    .eco .kicker { color: var(--mint-strong); }
+    .eco h2 { font-size: clamp(25px, 3vw, 34px); font-weight: 800; margin-bottom: 10px; }
+    .eco p { color: var(--muted-dark); max-width: 60ch; margin-bottom: 22px; }
+    .eco pre { background: #070c0f; border: 1px solid rgba(190, 228, 218, 0.15); border-radius: 12px; padding: 18px 20px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.8px; line-height: 1.65; color: #bfe3d2; }
+    .eco pre .c { color: #63766e; }
+    .eco__links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+
+    /* ---- compare / permissions tables ---- */
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+    th, td { padding: 13px 18px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--ink-bg); color: var(--text-dark); font-size: 13px; letter-spacing: 0.02em; }
+    tr:last-child td { border-bottom: none; }
+    td.yes { color: var(--accent); font-weight: 700; }
+    td.no { color: #a08b84; }
+    td.var { color: var(--muted); }
+    .perm td:first-child { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+    .trust-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 820px) { .trust-grid { grid-template-columns: 1fr; } }
+    .verify { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+    .verify h3 { font-size: 16.5px; margin-bottom: 8px; }
+    .verify p { font-size: 14.5px; color: var(--muted); }
+    .verify code { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); }
+
+    /* ---- install ---- */
+    .install-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 26px; }
+    @media (max-width: 860px) { .install-steps { grid-template-columns: 1fr; } }
+    .sites-line { text-align: center; font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+    .sites-line b { color: var(--accent); }
+
+    /* ---- FAQ ---- */
+    details.faq { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px 20px; margin-bottom: 10px; }
+    details.faq summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+    details.faq p { margin-top: 9px; color: var(--muted); font-size: 14.5px; max-width: 72ch; }
+    details.faq code { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); }
+
+    /* ---- final CTA / footer ---- */
+    .final { background: radial-gradient(ellipse at 50% 0%, rgba(36, 80, 70, 0.4), transparent 55%), var(--ink-bg); color: var(--text-dark); text-align: center; }
+    .final h2 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 800; margin-bottom: 14px; }
+    .final h2 .next { color: var(--mint-strong); }
+    .final p { color: var(--muted-dark); max-width: 54ch; margin: 0 auto 28px; }
+    .final__meta { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted-dark); margin-top: 16px; }
+    footer { background: var(--ink-bg); color: var(--muted-dark); border-top: 1px solid rgba(190, 228, 218, 0.12); padding: 34px 0 42px; font-size: 13.5px; }
+    .foot__in { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .foot__links { display: flex; gap: 20px; flex-wrap: wrap; }
+    footer a { color: #c7d9d1; text-decoration: none; }
+    footer a:hover { color: var(--mint); }
+    .foot__brand { display: flex; align-items: center; gap: 9px; color: var(--text-dark); font-weight: 800; letter-spacing: -0.03em; }
+  </style>
+</head>
+<body>
+
+  <!-- ======================= NAV ======================= -->
+  <nav class="nav">
+    <div class="wrap nav__in">
+      <a class="nav__brand" href="#top" aria-label="Veil home">
+        <svg class="mark" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#101c20"/><path d="M64 18 L102 31 V59 C102 83.5 86.5 100.5 64 110 C41.5 100.5 26 83.5 26 59 V31 Z" fill="none" stroke="#b4f1d4" stroke-width="6" stroke-linejoin="round"/><path d="M44 65.5 L58 79.5 L86 49" fill="none" stroke="#79d7ad" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>veil<small>PRIVATE AI, EVERYWHERE</small></span>
+      </a>
+      <div class="nav__links">
+        <a href="#demo">Live demo</a>
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="get-started.html">CLI &amp; extension</a>
+        <a href="#compare">Compare</a>
+        <a href="#trust">Trust</a>
+        <a class="btn btn--primary btn--small" href="#install">Get the extension</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ======================= HERO ======================= -->
+  <header class="hero" id="top">
+    <div class="wrap hero__grid">
+      <div>
+        <span class="hero__pill">● Local-first · Chrome extension + web app + CLI</span>
+        <h1>Think freely.<br><span class="next">Share carefully.</span></h1>
+        <p class="lede">Veil watches the message box on ChatGPT, Claude, Gemini, Perplexity, Copilot, DeepSeek, Qwen, Meta AI, Grok, Mistral, Poe, HuggingChat, Kimi, LMArena, Doubao and You.com. It catches emails, cards, credentials, names and government IDs <strong>on your device</strong>, then replaces them with safe tokens like <code>[EMAIL_1]</code> — so the AI sees the shape of your request, never the secret.</p>
+        <div class="hero__ctas">
+          <a class="btn btn--primary" href="#install">Get Veil for Chrome</a>
+          <a class="btn btn--ghost-light" href="#demo">Try the live cloak demo ↓</a>
+        </div>
+        <p class="hero__chips"><b>No network calls</b> · Session-only vault · <b>Credentials permanently masked</b> · IDs &amp; phones: US · Canada · UK · EU · India · Brazil · No account</p>
+      </div>
+
+      <div class="mock" aria-hidden="true">
+        <div class="mock__head">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M10 2.5 16 4.6v4.8c0 3.7-2.5 6.8-6 8.1-3.5-1.3-6-4.4-6-8.1V4.6l6-2.1Z" stroke="#eccd91" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          BEFORE YOU SEND
+          <span class="mock__found">5 found</span>
+        </div>
+        <h3>This draft contains sensitive-looking details</h3>
+        <p class="mock__sub">Veil found these in this tab. Nothing has been sent — yet.</p>
+        <div class="mock__rows">
+          <div class="mock__row">Email <code>[EMAIL_1]</code></div>
+          <div class="mock__row">Street address <code>[ADDRESS_1]</code></div>
+          <div class="mock__row">Payment card <code>[CARD_1]</code></div>
+          <div class="mock__row">Phone <code>[PHONE_1]</code></div>
+          <div class="mock__row">Possible credential <code class="cred">[MASKED_CREDENTIAL]</code></div>
+        </div>
+        <p class="mock__note">✓ Veil cloak &amp; send — the model receives only the tokenized version. Credentials are never stored, so they can never be restored.</p>
+        <span class="mock__cta">Cloak &amp; send</span>
+        <div class="mock__foot"><span>Send original anyway</span><span>Keep editing</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================= LIVE DEMO ======================= -->
+  <section id="demo">
+    <div class="wrap">
+      <p class="kicker" style="text-align:center">// The whole point</p>
+      <h2 class="section-title">Try the cloak. Right here.</h2>
+      <p class="section-sub">This demo runs Veil’s <strong>actual detection engine</strong> in your browser — the same code the extension and web app ship. Use the synthetic sample, or replace it with your own made-up text. Nothing you type here is sent anywhere.</p>
+
+      <div class="demo-grid">
+        <div class="demo-card">
+          <h3>1 · Your draft</h3>
+          <p class="hint">Synthetic text only, please — treat this box like the real thing.</p>
+          <label for="demoInput" class="hint" style="position:absolute;left:-9999px">Draft text to cloak</label>
+          <textarea class="demo-input" id="demoInput" spellcheck="false">Hi, please send the summary to Name: Morgan Reyes (morgan.reyes@example.test) at 125 King Street; call +1 (416) 555-0198 — card 4111 1111 1111 1111, expiry: 12/28, CVV: 123. Also check this config: api_key=example-secret-value</textarea>
+          <div class="demo-actions">
+            <button class="btn btn--primary btn--small" id="demoCloakBtn" type="button">Cloak with Veil</button>
+            <button class="btn btn--ghost btn--small" id="demoSampleBtn" type="button">Use client-note sample</button>
+            <button class="btn btn--ghost btn--small" id="demoClearBtn" type="button">Clear</button>
+          </div>
+          <p class="demo-note" id="demoNote">Tip: labelled names (<span class="mono">Name: …</span>) are detected automatically. In the extension you can also select any name and choose “Mask selection with Veil”.</p>
+        </div>
+
+        <div class="demo-card">
+          <h3>2 · What the model would receive</h3>
+          <p class="hint">Findings are shown as labels and tokens — never raw values.</p>
+          <div class="findings" id="demoFindings" aria-live="polite"><span class="finding">press “Cloak with Veil”</span></div>
+          <pre class="safe-out" id="demoSafe" aria-live="polite">(your cloaked text will appear here)</pre>
+          <p class="demo-note warn" id="demoCredNote" hidden>⚠ A credential was detected. Credentials are always replaced with [MASKED_CREDENTIAL] and are never put in the vault — they cannot be restored. Remove secrets from prompts entirely; rotate any real key you may have exposed.</p>
+          <div class="demo-actions">
+            <button class="btn btn--ghost btn--small" id="demoCopyBtn" type="button">Copy cloaked text</button>
+            <button class="btn btn--ghost btn--small" id="demoRestoreBtn" type="button">Restore tokens (demo)</button>
+          </div>
+          <div class="restored-wrap" id="demoRestoredWrap" hidden>
+            <h3 style="margin-bottom:8px">3 · Restored locally, in this tab</h3>
+            <pre class="safe-out" id="demoRestored"></pre>
+            <p class="demo-note">Notice the credential stays masked — by design. In the extension, restoring happens in the Veil panel using that tab’s memory-only vault.</p>
+          </div>
+        </div>
+      </div>
+      <noscript><p class="demo-note" style="text-align:center;margin-top:16px">The live demo needs JavaScript. The extension itself also runs entirely in your browser.</p></noscript>
+    </div>
+  </section>
+
+  <!-- ======================= PRIVATE BY DESIGN ======================= -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="band">
+        <p class="kicker">// The whole point</p>
+        <h2>Private by design.</h2>
+        <p>A tool that protects your secrets shouldn’t become the thing collecting them. So it doesn’t — at all. The extension holds no server, opens no account, and phones home to no one. The reversible vault exists only in tab memory and dies when the tab closes.</p>
+        <div class="band__checks">
+          <span class="band__check">Scans locally</span>
+          <span class="band__check">No prompt logging</span>
+          <span class="band__check">No telemetry</span>
+          <span class="band__check">No accounts</span>
+          <span class="band__check">No network calls</span>
+          <span class="band__check">Vault never saved to disk</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= HOW IT WORKS ======================= -->
+  <section id="how" style="padding-top:8px">
+    <div class="wrap">
+      <p class="kicker" style="text-align:center">How it works</p>
+      <h2 class="section-title">Three steps, zero friction.</h2>
+      <p class="section-sub">The same flow as the Veil web app — detect, replace, restore — now inside the AI tools you already use.</p>
+      <div class="grid3">
+        <div class="card">
+          <div class="card__num">01</div>
+          <h3>Type or paste as usual</h3>
+          <p>Use ChatGPT, Claude, Gemini, DeepSeek, Qwen, Meta AI, Grok or Poe exactly as you do now. A small Veil badge above the message box quietly tracks known patterns — nothing to learn.</p>
+        </div>
+        <div class="card">
+          <div class="card__num">02</div>
+          <h3>Veil catches risks locally</h3>
+          <p>The moment something sensitive appears — an email, a card, a <code>password=</code> in a config snippet — the badge flags it, on your device. Try to send and Veil pauses with a plain-language warning.</p>
+        </div>
+        <div class="card">
+          <div class="card__num">03</div>
+          <h3>Cloak, edit, or send</h3>
+          <p>One click swaps secrets for tokens like <code>[EMAIL_1]</code>. Paste the model’s reply into Veil’s Restore tool and tokens become readable again — locally. You’re always in control, including “send original anyway”.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= WHY IT MATTERS ======================= -->
+  <section style="padding-top:8px">
+    <div class="wrap">
+      <p class="kicker" style="text-align:center">Why it matters</p>
+      <h2 class="section-title">It’s not a feature list. It’s a save.</h2>
+      <div class="grid3" style="margin-top:40px">
+        <div class="card">
+          <h3>Before pasting identity details</h3>
+          <p>Catch SINs, SSNs, UK National Insurance numbers, PAN/Aadhaar, German Steuer-ID, IBANs, account numbers, card details with expiry and CVV, home addresses, labelled names — and confidential wording like “trade secret” or “patient diagnosis” — before they reach a chatbot, wherever in the world you are.</p>
+          <div class="chips"><span class="chip">SIN / SSN / NI</span><span class="chip">IBAN</span><span class="chip">accounts</span><span class="chip">cards + CVV</span><span class="chip">addresses</span></div>
+        </div>
+        <div class="card">
+          <h3>Before pasting code &amp; configs</h3>
+          <p>Catch <code>api_key=</code>, bearer tokens, GitHub and AWS keys, private-key blocks and secrets hiding in stack traces — and permanently mask them, never tokenize them.</p>
+          <div class="chips"><span class="chip">api keys</span><span class="chip">bearer tokens</span><span class="chip">private keys</span></div>
+        </div>
+        <div class="card">
+          <h3>Before sharing client work</h3>
+          <p>Select any client name or unusual detail in your draft and mask it manually as a <code>[CUSTOM_1]</code> token — the same gesture as the web app’s “Mask selection”.</p>
+          <div class="chips"><span class="chip">client names</span><span class="chip">custom details</span><span class="chip">restore later</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= FEATURES ======================= -->
+  <section id="features" style="padding-top:8px">
+    <div class="wrap">
+      <p class="kicker" style="text-align:center">Features</p>
+      <h2 class="section-title">Calm protection that stays out of the way.</h2>
+      <p class="section-sub">Until the moment it matters — then it’s one clear warning and one click.</p>
+      <div class="grid3">
+        <div class="card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+          <h3>Local scanning</h3><p>Analyzed on your device with Veil’s browser engine — never stored or uploaded. The same engine powers the web app and CLI skills.</p>
+        </div>
+        <div class="card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 22 20H2Z"/><path d="M12 10v4.5M12 17.3v.2"/></svg></div>
+          <h3>Pre-send warning</h3><p>Pressing Enter or Send with findings pauses the send and lists exactly what was found — labels and masked previews only.</p>
+        </div>
+        <div class="card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 6v3a8 8 0 0 0 16 0V6M4 6h16M12 14v7M8 21h8"/></svg></div>
+          <h3>Live risk badge</h3><p>A small pill above the message box updates as you type: clear, or “Veil · N found” in amber, red when a credential is involved.</p>
+        </div>
+        <div class="card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg></div>
+          <h3>Reversible tokenization</h3><p>Details become stable placeholders like <code>[EMAIL_1]</code> across turns in the tab — so the model can still follow your conversation.</p>
+        </div>
+        <div class="card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 15v2"/></svg></div>
+          <h3>Credentials always masked</h3><p>Passwords, API keys and tokens are irreversibly masked — never written to the vault, never restorable. Rotate anything real you pasted.</p>
+        </div>
+        <div class="card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 4 7 17 2.5-7.5L21 11Z"/></svg></div>
+          <h3>Mask any selection</h3><p>Select a name or detail the patterns missed and mask it manually — in the composer, or by right-clicking selected text.</p>
+        </div>
+        <div class="card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.3L3 8"/><path d="M3 3v5h5M12 7v5l3.5 2"/></svg></div>
+          <h3>Restore replies locally</h3><p>Paste a model reply containing <code>[EMAIL_1]</code> into the Veil panel and read it with real values — restored in-tab, nowhere else.</p>
+        </div>
+        <div class="card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg></div>
+          <h3>Per-site control &amp; custom sites</h3><p>Turn watching on or off per site from the popup, choose tokenize vs. mask, clear a tab’s vault any time — and add any other AI chat site: Veil asks your permission for that exact domain only.</p>
+        </div>
+        <div class="card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v5c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6Z"/><path d="m9 11.5 2.2 2.2L15.5 9"/></svg></div>
+          <h3>Least privilege</h3><p>Built-in sites plus only the custom domains you grant — never “all sites” up front. Storage holds settings and counters, and nothing derived from your text.</p>
+        </div>
+        <div class="card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></div>
+          <h3>Attachment scanning</h3><p>Attach a Word doc, PDF or text file and Veil scans it on-device first — including Word comments and document properties. Flagged files block sending until you remove them. Images are called out as unreadable, never passed as clean.</p>
+        </div>
+        <div class="card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15V9l2.5 3L12 9v6M15.5 9H19M15.5 12H19"/></svg></div>
+          <h3>Shield Mode <span class="chip">experimental</span></h3><p>Opt in per site: type in a private Veil window the AI provider can’t read, see masked findings, and only your approved cloaked text is inserted into the chat.</p>
+        </div>
+        <div class="card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg></div>
+          <h3>Sensitivity your way</h3><p>Basic, Balanced or Strict — decide what interrupts you. Mute noisy types any time (credentials and ID numbers always interrupt), and unmute in the popup.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= WHAT IT DETECTS ======================= -->
+  <section style="padding-top:8px">
+    <div class="wrap">
+      <p class="kicker" style="text-align:center">Detection</p>
+      <h2 class="section-title">What Veil catches — and what it can’t.</h2>
+      <p class="section-sub">Veil’s engine is deliberately pattern-based and honest about its edges. These are the exact types the web app, extension and backend skills share.</p>
+      <div class="detects">
+        <div class="detects__row"><span class="t">EMAIL</span><span class="d">Email addresses → <code>[EMAIL_1]</code></span></div>
+        <div class="detects__row"><span class="t">PHONE</span><span class="d">Phone numbers worldwide — North-American formats, +country-code numbers (<code>+91 98765 43210</code>, <code>+44 20 7946 0958</code>) and 0-prefixed UK-style numbers → <code>[PHONE_1]</code></span></div>
+        <div class="detects__row"><span class="t">ADDRESS</span><span class="d">Street addresses in US/Canadian, European and Latin formats (<code>125 King Street</code>, <code>Rue de Rivoli 12</code>, <code>Hauptstrasse 12</code>) and postal codes — Canadian <code>K1A 0B1</code>, UK <code>SW1A 1AA</code>, labelled US ZIP / Indian PIN / German PLZ → <code>[ADDRESS_1]</code></span></div>
+        <div class="detects__row"><span class="t">NAME</span><span class="d">Labelled names — <code>Name: Morgan Reyes</code> — including repeats of the same name in the draft</span></div>
+        <div class="detects__row"><span class="t">ACCOUNT / CARD</span><span class="d">IBANs anywhere in the world (MOD-97 checksum), labelled account and card numbers, card numbers that pass the Luhn check, plus expiry (<code>CARD_EXPIRY</code>) and security codes (always masked)</span></div>
+        <div class="detects__row"><span class="t">GOV_ID</span><span class="d">US SSN-style, Canadian SIN-style, UK National Insurance &amp; NHS numbers, Spanish DNI/NIE, French NIR, Indian PAN &amp; Aadhaar-style, Brazilian CPF and German Steuer-ID (checksum-gated), plus labelled passport and driver’s-licence numbers — pattern matches, not proof of a real ID</span></div>
+        <div class="detects__row"><span class="t">CREDENTIAL</span><span class="d"><code>password=</code> (also <code>Passwort:</code>, <code>contraseña=</code>, <code>senha:</code>), <code>api_key:</code>, bearer tokens, <code>ghp_…</code>, <code>AKIA…</code>, <code>sk-…</code>, Stripe/GitLab/AWS/Google keys, JWTs, webhook and database-connection URLs, private-key blocks and high-entropy secret tokens → permanently <code>[MASKED_CREDENTIAL]</code></span></div>
+        <div class="detects__row"><span class="t">SENSITIVE</span><span class="d">Confidential wording in English, French, German and Spanish — health (<code>patient diagnosis</code>, <code>Krankenakte</code>), financial (<code>salary is</code>, <code>Kontostand</code>) and legal/company (<code>trade secret</code>, <code>strictly confidential</code>, <code>board deck</code>) phrases → <code>[SENSITIVE_1]</code></span></div>
+        <div class="detects__row"><span class="t">NETWORK</span><span class="d">Private/internal addresses — <code>192.168.1.10</code>, <code>wiki.internal.corp</code>, GPS coordinates and local file paths → <code>[NETWORK_1]</code></span></div>
+        <div class="detects__row"><span class="t">CUSTOM</span><span class="d">Anything you select and mask manually → <code>[CUSTOM_1]</code></span></div>
+      </div>
+      <p class="honest">Honest limits: unlabeled names, unusual account formats and free-form secrets can slip past any pattern matcher. Veil’s <span class="mono">inspect</span> skill and manual masking exist for exactly that — and a pre-send warning is a seatbelt, not a guarantee. Never paste a real secret you can’t afford to rotate.</p>
+    </div>
+  </section>
+
+  <!-- ======================= ECOSYSTEM ======================= -->
+  <section style="padding-top:8px">
+    <div class="wrap">
+      <div class="eco">
+        <p class="kicker">// One engine, three surfaces</p>
+        <h2>The extension is the new front door. The engine was already there.</h2>
+        <p>Veil started as a local-first web workspace with a backend skill API and CLI for agents. The extension reuses that exact <span class="mono">privacy.js</span> engine — edited once, synced everywhere — so what you cloak in ChatGPT behaves identically to what you cloak with <span class="mono">./veil cloak</span>.</p>
+<pre><span class="c"># cloak before an agent or model call (synthetic data only)</span>
+printf 'Email Morgan at morgan@example.test' | ./veil cloak --manual Morgan
+<span class="c"># → { "safe_text": "Email [CUSTOM_1] at [EMAIL_1]", "vault_id": "…" }</span>
+
+<span class="c"># inspect types/offsets without returning values</span>
+printf 'Email morgan@example.test near 125 King Street' | ./veil inspect
+
+<span class="c"># local web workspace with Ollama</span>
+python3 server.py   <span class="c"># → http://127.0.0.1:8000</span></pre>
+        <div class="eco__links">
+          <a class="btn btn--primary btn--small" href="https://github.com/mihirhbhatt/veil" target="_blank" rel="noreferrer">Veil on GitHub ↗</a>
+          <a class="btn btn--ghost-light btn--small" href="https://github.com/mihirhbhatt/veil/tree/main/extension" target="_blank" rel="noreferrer">Extension source ↗</a>
+          <a class="btn btn--ghost-light btn--small" href="https://github.com/mihirhbhatt/veil#run-locally-with-ollama" target="_blank" rel="noreferrer">Run the web app ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= COMPARE ======================= -->
+  <section id="compare" style="padding-top:8px">
+    <div class="wrap">
+      <p class="kicker" style="text-align:center">How it compares</p>
+      <h2 class="section-title">Built to catch what other approaches miss.</h2>
+      <p class="section-sub">Cloud DLP tools ask you to send the secret to check whether it’s a secret. Veil never has to.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Capability</th><th>Veil extension</th><th>Manual checking</th><th>Cloud-based tools</th></tr></thead>
+          <tbody>
+            <tr><td>Scans before you send</td><td class="yes">Yes — at Enter/Send</td><td class="no">No</td><td class="var">Sometimes</td></tr>
+            <tr><td>Runs entirely locally, no network calls</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">Usually no</td></tr>
+            <tr><td>Replaces values with restorable tokens</td><td class="yes">Yes — in-tab vault</td><td class="no">No</td><td class="var">Varies</td></tr>
+            <tr><td>Credentials masked irreversibly, never stored</td><td class="yes">Yes, by engine design</td><td class="var">Varies</td></tr>
+            <tr><td>No account required</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="var">Often no</td></tr>
+            <tr><td>Government IDs across regions + labelled names/accounts</td><td class="yes">Yes</td><td class="var">If you notice</td><td class="var">Varies</td></tr>
+            <tr><td>No prompt logging</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="var">Varies</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= TRUST ======================= -->
+  <section id="trust" style="padding-top:8px">
+    <div class="wrap">
+      <p class="kicker" style="text-align:center">Trust &amp; verification</p>
+      <h2 class="section-title">Don’t take our word for it. Verify it.</h2>
+      <p class="section-sub">For a privacy tool, credibility is the product. Everything you need to check the claims yourself.</p>
+      <div class="trust-grid">
+        <div class="verify">
+          <h3>Verify “no network calls”</h3>
+          <p>Open DevTools → <strong>Network</strong> while you type, cloak and restore in an AI chat. Veil’s content script makes no <code>fetch</code>, XHR, beacon or socket calls — the shipped test suite greps the source to prove it. The service worker never receives prompt text.</p>
+        </div>
+        <div class="verify">
+          <h3>Version &amp; changelog</h3>
+          <p>v0.4.0 — Meta AI, Grok, Mistral Le Chat, Poe, HuggingChat, Kimi, LMArena, Doubao and You.com built in (see docs/SUPPORTED-LLMS.md). v0.3.0 — DeepSeek and Qwen built in, plus localhost custom domains for local Ollama UIs. v0.2.0 — global detection plus wider secret formats (JWTs, webhooks, connection strings, German Steuer-ID, confidential wording), on-device attachment scanning (Word incl. comments/metadata, PDF, text), sensitivity modes with per-type muting, custom AI domains you grant yourself, and experimental Shield Mode. v0.1.0 was the first extension release. See the repo’s git history and <code>extension/tests</code> for exactly what shipped.</p>
+        </div>
+      </div>
+      <div class="table-wrap perm">
+        <table>
+          <thead><tr><th style="width:210px">Requested permission</th><th>Why — and nothing more</th></tr></thead>
+          <tbody>
+            <tr><td>host (major AI chats)</td><td>Only the built-in AI chat front-ends (ChatGPT, Claude, Gemini, DeepSeek, Qwen, Meta AI, Grok, Mistral, Poe, HuggingChat and more — full list in the repo’s <span class="mono">SUPPORTED-LLMS</span> doc). Other AI sites are <em>optional</em>: you grant one exact domain at a time from the popup — never all sites up front. Without host access the badge can’t sit next to the message box.</td></tr>
+            <tr><td>storage</td><td>Save your settings and simple counters (warnings shown, drafts cloaked, flagged attachments) on this device. No prompt text, file names, values, or vault contents are ever stored.</td></tr>
+            <tr><td>contextMenus</td><td>The three opt-in right-click actions (“mask this selection”, “cloak current draft”, “restore a reply”). Selection text goes straight to the tab’s content script.</td></tr>
+            <tr><td>scripting</td><td>Registers Veil’s content scripts only on the custom domains you granted — nothing more. (<code>localhost</code> entries use http for local Ollama UIs.)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="honest">No access to browsing history, bookmarks, downloads or other tabs — and no accounts to create in the first place. Veil is a local-first prototype and ships a <strong>self-reported</strong> readiness checklist (<span class="mono">./veil security-check</span>); it is not a compliance certificate for GDPR, PIPEDA/PHIPA, HIPAA or any other framework, in any region.</p>
+    </div>
+  </section>
+
+  <!-- ======================= ACCESSIBILITY & COMPLIANCE ======================= -->
+  <section id="compliance" style="padding-top:8px">
+    <div class="wrap">
+      <p class="kicker">// Accessibility &amp; compliance</p>
+      <h2 class="section-title">Built to WCAG 2.1 AA — and documented for reviewers.</h2>
+      <p class="section-sub">Keyboard-operable throughout, with visible focus, programmatic labels, and a screen-reader-friendly warning dialog (escapable focus trap, focus restored on close). Conformance is covered by automated tests in CI. Veil is a <strong>self-assessed</strong> WCAG 2.1 AA / Section 508 implementation — the reports below say exactly that, including the known limits. No independent certification is claimed.</p>
+      <div class="grid4" style="margin-top:36px">
+        <div class="card"><h3><a href="https://github.com/mihirhbhatt/veil/blob/main/docs/VPAT.md" target="_blank" rel="noreferrer">Accessibility Conformance Report (VPAT)</a></h3><p>Criterion-by-criterion WCAG 2.1 A/AA and Revised Section 508 self-assessment, with known limitations stated plainly.</p></div>
+        <div class="card"><h3><a href="https://github.com/mihirhbhatt/veil/blob/main/docs/ACCESSIBILITY-AUDIT.md" target="_blank" rel="noreferrer">Accessibility audit</a></h3><p>Method, computed contrast ratios, findings and fixes (including a real 4.1:1 contrast failure found and repaired), and re-run instructions.</p></div>
+        <div class="card"><h3><a href="https://github.com/mihirhbhatt/veil/blob/main/docs/SECURITY-OVERVIEW.md" target="_blank" rel="noreferrer">Security overview</a></h3><p>For organizations and government teams: data flow, the no-egress guarantee, permissions, storage inventory, and adoption guidance.</p></div>
+        <div class="card"><h3><a href="https://github.com/mihirhbhatt/veil/blob/main/docs/sbom.cyclonedx.json" target="_blank" rel="noreferrer">Software Bill of Materials</a></h3><p>CycloneDX inventory with SHA-256 hashes of every shipped source file — zero third-party runtime dependencies. Regenerable with one command.</p></div>
+      </div>
+      <p class="honest">Also: <a href="https://github.com/mihirhbhatt/veil/blob/main/docs/AI-SAFETY-BEST-PRACTICES.md" target="_blank" rel="noreferrer">AI Safety — Best Practices</a>, a short printable guide to using AI tools without leaking sensitive data.</p>
+    </div>
+  </section>
+
+  <!-- ======================= WHO ======================= -->
+  <section style="padding-top:8px">
+    <div class="wrap">
+      <h2 class="section-title">Who should install this?</h2>
+      <div class="grid4" style="margin-top:38px">
+        <div class="card"><h3>Developers</h3><p>Pasting stack traces, logs, configs or code into an AI assistant.</p></div>
+        <div class="card"><h3>Consultants</h3><p>Working with client names, documents and internal plans.</p></div>
+        <div class="card"><h3>International teams</h3><p>Handling employee and customer IDs, account numbers and personal data across borders and privacy regimes.</p></div>
+        <div class="card"><h3>Students &amp; researchers</h3><p>Handling participant data or unpublished work in chatbots.</p></div>
+      </div>
+      <p style="text-align:center;color:var(--muted);margin-top:20px">…and anyone who has ever pasted first and panicked afterward.</p>
+    </div>
+  </section>
+
+  <!-- ======================= INSTALL ======================= -->
+  <section id="install" style="padding-top:8px">
+    <div class="wrap">
+      <p class="kicker" style="text-align:center">Install</p>
+      <h2 class="section-title">Two minutes. No account.</h2>
+      <p class="section-sub">Veil’s extension isn’t on the Chrome Web Store yet — install it unpacked from source (that’s also how you can audit every line before trusting it).</p>
+      <div class="install-steps">
+        <div class="card"><div class="card__num">01</div><h3>Get the source</h3><p><a href="https://github.com/mihirhbhatt/veil" target="_blank" rel="noreferrer">Clone or download</a> the Veil repo, or unzip <code>veil-extension.zip</code> from the repo root. You need the <code>extension/</code> folder.</p></div>
+        <div class="card"><div class="card__num">02</div><h3>Load unpacked</h3><p>Open <code>chrome://extensions</code>, enable <strong>Developer mode</strong>, choose <strong>Load unpacked</strong>, and select the <code>extension/</code> folder.</p></div>
+        <div class="card"><div class="card__num">03</div><h3>Type something sensitive</h3><p>Open ChatGPT, Claude, Gemini, DeepSeek, Qwen, Meta AI, Grok or Poe and type an email address. The badge wakes up — press Enter to meet the warning.</p></div>
+      </div>
+      <p class="sites-line">Works on <b>ChatGPT</b> · <b>Claude</b> · <b>Gemini</b> · <b>Perplexity</b> · <b>Microsoft Copilot</b> — and nowhere else, by design.</p>
+    </div>
+  </section>
+
+  <!-- ======================= FAQ ======================= -->
+  <section style="padding-top:8px">
+    <div class="wrap" style="max-width:820px">
+      <h2 class="section-title">Questions, answered plainly.</h2>
+      <div style="margin-top:36px">
+        <details class="faq"><summary>Does the AI model ever see my original values?</summary><p>Only if you choose “Send original anyway”. Cloak &amp; send replaces values with tokens like <code>[EMAIL_1]</code> in the composer before sending. The mapping never leaves the tab.</p></details>
+        <details class="faq"><summary>Can I get the originals back from the model’s reply?</summary><p>Yes — paste the reply into Veil’s <em>Restore a reply</em> panel in the same tab and tokens are swapped back locally. Close the tab and the vault is gone, so restore before you close it. Masked credentials can never be restored.</p></details>
+        <details class="faq"><summary>Why are credentials treated differently?</summary><p>Because a leaked <code>api_key=…</code> shouldn’t be recoverable by anyone who later sees the transcript. Veil’s engine permanently masks credentials and refuses to vault them — in the web app, CLI and extension alike.</p></details>
+        <details class="faq"><summary>What if Veil flags something harmless?</summary><p>Keep editing, cloak just that draft, or send the original anyway — the warning never locks you out. You can also turn off “warn before send” in the popup and rely on the badge.</p></details>
+        <details class="faq"><summary>What does Veil store, exactly?</summary><p>Settings and two counters (warnings shown, drafts cloaked). No prompt text, no findings content, no vault. Detection and cloaking run in the tab; check the Network panel in DevTools while you use it.</p></details>
+        <details class="faq"><summary>Is Veil a compliance product?</summary><p>No. It’s a local-first prototype with a self-reported readiness checklist. It helps reduce accidental disclosure anywhere; it does not certify GDPR, PIPEDA/PHIPA, HIPAA, PCI DSS, SOC 2 or ISO 27001 compliance.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= FINAL CTA ======================= -->
+  <section class="final" style="padding:84px 0">
+    <div class="wrap">
+      <h2>Think before you send.<br><span class="next">Cloak before AI sees it.</span></h2>
+      <p>Free and open source, on-device, and out of your way until the moment it matters — now in the chat tabs where mistakes actually happen.</p>
+      <a class="btn btn--primary" href="#install">Add Veil to Chrome — unpacked</a>
+      <p class="final__meta">no accounts · no logging · no network calls · vault lives only in your tab</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap foot__in">
+      <span class="foot__brand">
+        <svg class="mark" style="width:24px;height:24px" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#101c20"/><path d="M64 18 L102 31 V59 C102 83.5 86.5 100.5 64 110 C41.5 100.5 26 83.5 26 59 V31 Z" fill="none" stroke="#b4f1d4" stroke-width="6" stroke-linejoin="round"/><path d="M44 65.5 L58 79.5 L86 49" fill="none" stroke="#79d7ad" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        veil
+      </span>
+      <nav class="foot__links" aria-label="Footer">
+        <a href="https://github.com/mihirhbhatt/veil" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/mihirhbhatt/veil/tree/main/extension" target="_blank" rel="noreferrer">Extension</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="#demo">Live demo</a>
+        <a href="get-started.html">CLI &amp; extension guide</a>
+        <a href="#install">Install</a>
+      </nav>
+      <span>Veil — local-first prototype · Use synthetic data in examples</span>
+    </div>
+  </footer>
+
+  <script>
+/*__VEIL_ENGINE_START__*/
+/* Veil's privacy helpers run in the browser. No text is sent from this module. */
+(function (root) {
+  'use strict';
+
+  const TYPE_PRIORITY = { CREDENTIAL: -2, ACCOUNT: -1, CARD: 0, CARD_EXPIRY: 0, GOV_ID: 1, EMAIL: 2, PHONE: 3, ADDRESS: 4, NAME: 5, SENSITIVE: 6, NETWORK: 6, CUSTOM: 9 };
+
+  function digitsOnly(value) {
+    return String(value).replace(/\D/g, '');
+  }
+
+  function passesLuhn(value) {
+    const digits = digitsOnly(value);
+    if (!digits.length) return false;
+    let sum = 0;
+    let doubleDigit = false;
+    for (let i = digits.length - 1; i >= 0; i -= 1) {
+      let digit = Number(digits[i]);
+      if (doubleDigit) {
+        digit *= 2;
+        if (digit > 9) digit -= 9;
+      }
+      sum += digit;
+      doubleDigit = !doubleDigit;
+    }
+    return sum % 10 === 0;
+  }
+
+  // Global identifier checksums. Each sharply reduces false positives, but
+  // none proves a value is a genuinely issued identifier.
+  function boundariesOk(source, value, start) {
+    const before = source[start - 1] || '';
+    const after = source[start + value.length] || '';
+    return !/\d/.test(before) && !/\d/.test(after);
+  }
+
+  function passesIbanMod97(value) {
+    const compact = String(value || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    if (compact.length < 15 || compact.length > 34) return false;
+    const rearranged = compact.slice(4) + compact.slice(0, 4);
+    let remainder = 0;
+    for (const ch of rearranged) {
+      const code = ch >= 'A' && ch <= 'Z' ? String(ch.charCodeAt(0) - 55) : ch;
+      for (const d of code) remainder = (remainder * 10 + Number(d)) % 97;
+    }
+    return remainder === 1;
+  }
+
+  function passesSpanishId(value) {
+    const compact = String(value || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    const match = /^(?:(\d{8})|([XYZ])(\d{7}))([A-Z])$/.exec(compact);
+    if (!match) return false;
+    const numbers = match[1] ? match[1] : String('XYZ'.indexOf(match[2])) + match[3];
+    return 'TRWAGMYFPDXBNJZSQVHLCKE'[Number(numbers) % 23] === match[4];
+  }
+
+  function passesFrenchNir(value) {
+    const digits = digitsOnly(value);
+    if (digits.length !== 15) return false;
+    return Number(digits.slice(13)) === 97 - (Number(digits.slice(0, 13)) % 97);
+  }
+
+  function passesBrazilCpf(value) {
+    const digits = digitsOnly(value);
+    if (digits.length !== 11 || /^(\d)\1{10}$/.test(digits)) return false;
+    function checkDigit(count, firstWeight) {
+      let sum = 0;
+      for (let i = 0; i < count; i += 1) sum += Number(digits[i]) * (firstWeight - i);
+      const remainder = sum % 11;
+      return remainder < 2 ? 0 : 11 - remainder;
+    }
+    return checkDigit(9, 10) === Number(digits[9]) && checkDigit(10, 11) === Number(digits[10]);
+  }
+
+  function isUkNationalInsurance(value) {
+    const compact = String(value || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    if (!/^[A-Z]{2}\d{6}[A-D]$/.test(compact)) return false;
+    return !'DFIQUV'.includes(compact[0]) && !'DFIOQUV'.includes(compact[1]);
+  }
+
+  function isIndiaPan(value) {
+    const compact = String(value || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    return /^[A-Z]{5}\d{4}[A-Z]$/.test(compact) && 'PCFHATBLJG'.includes(compact[3]);
+  }
+
+  function isUkPostcode(value) {
+    const compact = String(value || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    return compact.length >= 5 && compact.length <= 7 && /^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(compact);
+  }
+
+  function passesGermanTaxId(value) {
+    const digits = digitsOnly(value);
+    if (!/^[1-9]\d{10}$/.test(digits)) return false;
+    let product = 10;
+    for (const ch of digits.slice(0, 10)) {
+      let sum = (Number(ch) + product) % 10;
+      if (sum === 0) sum = 10;
+      product = (sum * 2) % 11;
+    }
+    return (11 - product) % 10 === Number(digits[10]);
+  }
+
+  function shannonEntropy(text) {
+    const value = String(text || '');
+    if (!value) return 0;
+    const counts = new Map();
+    for (const ch of value) counts.set(ch, (counts.get(ch) || 0) + 1);
+    let entropy = 0;
+    for (const count of counts.values()) {
+      const p = count / value.length;
+      entropy -= p * Math.log2(p);
+    }
+    return entropy;
+  }
+
+  function addMatches(text, regex, type, label, candidates, validate) {
+    regex.lastIndex = 0;
+    let match;
+    while ((match = regex.exec(text)) !== null) {
+      const value = match[0];
+      const start = match.index;
+      const end = start + value.length;
+      if (validate && !validate(value, start)) continue;
+      candidates.push({ start, end, value, type, label });
+      if (!value.length) regex.lastIndex += 1;
+    }
+  }
+
+  function addCapturedValues(text, regex, type, label, candidates) {
+    let match;
+    while ((match = regex.exec(text)) !== null) {
+      let value = match.slice(1).find(Boolean);
+      if (!value) continue;
+      if (type === 'NAME') value = value.replace(/[.'’-]+$/u, '');
+      if (!value) continue;
+      const start = match.index + match[0].lastIndexOf(value);
+      candidates.push({ start, end: start + value.length, value, type, label });
+    }
+  }
+
+  function addRepeatedLabeledValues(source, candidates) {
+    for (const item of candidates.slice()) {
+      if (item.type !== 'NAME' && item.type !== 'ACCOUNT') continue;
+      const escaped = item.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escaped, 'giu');
+      let match;
+      while ((match = regex.exec(source)) !== null) {
+        const before = source.slice(Math.max(0, match.index - 2), match.index);
+        const after = source.slice(match.index + match[0].length, match.index + match[0].length + 2);
+        if (/[\p{L}\p{M}\p{N}_]$/u.test(before) || /^[\p{L}\p{M}\p{N}_]/u.test(after)) continue;
+        candidates.push({ start: match.index, end: match.index + match[0].length, value: match[0], type: item.type, label: item.label });
+      }
+    }
+  }
+
+  function resolveMatches(source, candidates) {
+    // Keep entire overlapping sensitive ranges, with credentials taking precedence.
+    for (const type of ['CREDENTIAL', 'ACCOUNT', 'CARD', 'CARD_EXPIRY', 'NAME']) {
+      for (let i = 0; i < candidates.length; i += 1) {
+        const current = candidates[i];
+        if (current.type !== type) continue;
+        for (let j = 0; j < candidates.length;) {
+          const other = candidates[j];
+          if (j !== i && current.start < other.end && current.end > other.start) {
+            current.start = Math.min(current.start, other.start);
+            current.end = Math.max(current.end, other.end);
+            candidates.splice(j, 1);
+            if (j < i) i -= 1;
+            j = 0;
+          } else {
+            j += 1;
+          }
+        }
+        current.value = source.slice(current.start, current.end);
+      }
+    }
+    candidates.sort(function (a, b) {
+      return a.start - b.start || (TYPE_PRIORITY[a.type] ?? 9) - (TYPE_PRIORITY[b.type] ?? 9) || (b.end - b.start) - (a.end - a.start);
+    });
+    const accepted = [];
+    for (const candidate of candidates) {
+      if (candidate.start < 0 || candidate.end > source.length || candidate.end <= candidate.start) continue;
+      if (accepted.some(function (item) { return candidate.start < item.end && candidate.end > item.start; })) continue;
+      accepted.push(candidate);
+    }
+    return accepted;
+  }
+
+  // Confidential-wording phrases (health / financial / legal-company), in
+  // English, French, German and Spanish. Deliberately multi-word/specific to
+  // keep false positives low; these flag *wording*, so the token replaces the
+  // phrase only — associated values still need their own pattern or a manual mask.
+  const SENSITIVE_PHRASES = [
+    ['Health wording', ['medical record', 'patient diagnosis', 'health insurance claim', 'blood test results', 'clinical trial data', 'prescription details', 'dossier médical', 'ordonnance médicale', 'Krankenakte', 'Patientenakte', 'Arztbericht', 'historia clínica', 'expediente médico']],
+    ['Financial wording', ['bank account details', 'routing number', 'wire transfer instructions', 'salary is', 'annual salary', 'revenue forecast', 'unreleased earnings', 'insider trading', 'solde du compte', 'virement bancaire', 'Kontostand', 'Bankverbindungsdaten', 'saldo de la cuenta', 'transferencia bancaria']],
+    ['Legal / confidential wording', ['trade secret', 'proprietary and confidential', 'strictly confidential', 'internal use only', 'do not share', 'do not disclose', 'do not forward', 'not for distribution', 'attorney-client', 'legally privileged', 'non-disclosure agreement', 'settlement agreement', 'merger plan', 'acquisition target', 'board deck', 'cap table', 'term sheet', 'product roadmap', 'accord de confidentialité', 'secret commercial', 'Vertraulichkeitsvereinbarung', 'Betriebsgeheimnis', 'acuerdo de confidencialidad', 'secreto comercial']],
+  ];
+
+  function escapeRegExp(value) {
+    return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function addKeywordMatches(text, candidates) {
+    for (const [label, phrases] of SENSITIVE_PHRASES) {
+      const regex = new RegExp('(?<![\\p{L}\\p{N}])(' + phrases.map(escapeRegExp).join('|') + ')(?![\\p{L}\\p{N}])', 'giu');
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        candidates.push({ start: match.index, end: match.index + match[0].length, value: match[0], type: 'SENSITIVE', label });
+        if (!match[0].length) regex.lastIndex += 1;
+      }
+    }
+  }
+
+  // Generic high-entropy secret tokens (vendor keys with no known prefix).
+  // Charset-relative thresholds: hex alphabets cap at entropy 4.0, so hex
+  // gets its own gate; git SHAs/checksums are skipped by context.
+  function addGenericSecretMatches(text, candidates) {
+    const regex = /[A-Za-z0-9_\-+/=.]{20,}/g;
+    let match;
+    while ((match = regex.exec(text)) !== null) {
+      const token = match[0];
+      if (token.includes('@')) continue;
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) continue;
+      if (!/[A-Za-z]/.test(token) || !/\d/.test(token)) continue;
+      if (/^[0-9a-f]+$/i.test(token)) {
+        if (token.length < 28) continue;
+        const context = text.slice(Math.max(0, match.index - 24), match.index);
+        if (/\b(?:commit|sha-?\d*|hash|md5|checksum|digest|etag)\b[\s:=("'`<]*$/i.test(context)) continue;
+        if (shannonEntropy(token) <= 3.4) continue;
+      } else if (shannonEntropy(token) <= 4.0) {
+        continue;
+      }
+      candidates.push({ start: match.index, end: match.index + token.length, value: token, type: 'CREDENTIAL', label: 'Possible credential' });
+    }
+  }
+
+  function detect(text) {
+    const source = String(text || '');
+    const candidates = [];
+
+    addCapturedValues(source, /\b(?:[A-Z0-9]+[_-])*(?:password|passwd|pwd|passwort|contrase[ñn]a|senha|mot[ _-]+de[ _-]+passe|passphrase|api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|secret[_-]?access[_-]?key|secret[_-]?key|private[_-]?key|credentials?|token)["']?[ \t]*[:=][ \t]*(?:"((?:\\[^\r\n]|[^"\\\r\n])+)"|'((?:\\[^\r\n]|[^'\\\r\n])+)'|([^\s"'`,;}\]]+))/gi, 'CREDENTIAL', 'Possible credential', candidates);
+    addCapturedValues(source, /\bBearer[ \t]+([A-Z0-9._~+\/=-]{8,})/gi, 'CREDENTIAL', 'Possible credential', candidates);
+    addCapturedValues(source, /\b(?:cvv2?|cvc2?|cid|(?:card[ _-]+)?security[ _-]+code)["']?(?:[ \t]*[:=#][ \t]*|[ \t]+)["']?([0-9]+)/gi, 'CREDENTIAL', 'Card security code', candidates);
+    addMatches(source, /\b(?:sk-(?:live|test|proj)-[A-Za-z0-9]{12,}|sk-[A-Za-z0-9_-]{20,}|pk-(?:live|test)-[A-Za-z0-9]{12,}|rk-(?:live|test)-[A-Za-z0-9]{12,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{16,}|AKIA[A-Z0-9]{12,}|ASIA[A-Z0-9]{12,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{30,}|shpat_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{30,}|pypi-[A-Za-z0-9_-]{20,})\b/g, 'CREDENTIAL', 'Possible credential', candidates);
+    addMatches(source, /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, 'CREDENTIAL', 'Possible credential', candidates);
+    addMatches(source, /\bhttps:\/\/(?:hooks\.slack\.com\/services\/[A-Za-z0-9/_-]+|discord(?:app)?\.com\/api\/webhooks\/[A-Za-z0-9/_-]+|[a-z0-9-]+\.webhook\.office\.com\/webhookb2\/[^\s"'<>]+|outlook\.office\.com\/webhook\/[^\s"'<>]+)/gi, 'CREDENTIAL', 'Possible credential', candidates);
+    addMatches(source, /\b[a-z][a-z0-9+.-]{1,15}:\/\/[^\s:/@]+:[^\s:/@]+@[^\s/?#]+/gi, 'CREDENTIAL', 'Possible credential', candidates);
+    // Full PEM block, or a truncated paste (header + base64 body lines, no END line).
+    addMatches(source, /-----BEGIN ((?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY)-----(?:[\s\S]*?-----END \1-----|(?:\r?\n[ \t]*[A-Za-z0-9+/=]{8,}[ \t]*)+)/g, 'CREDENTIAL', 'Possible credential', candidates);
+    addGenericSecretMatches(source, candidates);
+
+    addCapturedValues(source, /\b(?:(?:full|first|last|legal|customer|client|patient|employee|account)[ _-]+)?name\b["']?[ \t]*[:=][ \t]*["']?([\p{L}\p{M}][\p{L}\p{M}'’.-]*(?:[ \t]+(?!(?:(?:full|first|last|legal|customer|client|patient|employee|account)[ _-]+)?name\b["']?[ \t]*[:=])[\p{L}\p{M}][\p{L}\p{M}'’.-]*)*)/giu, 'NAME', 'Possible name', candidates);
+    addCapturedValues(source, /\b(?:bank[ _-]+)?(?:account|acct)(?:[ _-]*(?:number|no\.?|num))?["']?(?:[ \t]*[:=#][ \t]*|[ \t]+)["']?([0-9](?:[0-9 -]*[0-9])?)/gi, 'ACCOUNT', 'Possible account number', candidates);
+    addCapturedValues(source, /\b(?:(?:credit|debit)[ _-]+)?card(?:[ _-]*(?:number|no\.?|num))?["']?(?:[ \t]*[:=#][ \t]*|[ \t]+)["']?([0-9](?:[0-9 -]*[0-9])?)/gi, 'CARD', 'Possible payment card', candidates);
+    addCapturedValues(source, /\b(?:exp(?:iry|iration)?(?:[ _-]+date)?|valid[ _-]+thru)["']?(?:[ \t]*[:=][ \t]*|[ \t]+)["']?((?:0?[1-9]|1[0-2])[ \t]*[\/-][ \t]*(?:[0-9]{4}|[0-9]{2}))(?![0-9])/gi, 'CARD_EXPIRY', 'Possible card expiry', candidates);
+    addCapturedValues(source, /\b(?:postal[ _-]?code|zip(?:[ _-]?code)?|postcode|pin[ _-]?code)["']?[ \t]*[:=][ \t]*["']?([A-Z0-9]{3,8}(?:[ -][A-Z0-9]{2,4})?)/gi, 'ADDRESS', 'Postal code', candidates);
+    addRepeatedLabeledValues(source, candidates);
+
+    addMatches(source, /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, 'EMAIL', 'Email', candidates);
+
+    // Common North American card formats. Luhn validation reduces false positives.
+    addMatches(source, /\b(?:\d[ -]?){13,19}\b/g, 'CARD', 'Payment card', candidates, function (value) {
+      const count = digitsOnly(value).length;
+      return count >= 13 && count <= 19 && passesLuhn(value);
+    });
+
+    // US SSN-style values. This is a pattern match, not a validation of an issued ID.
+    addMatches(source, /\b\d{3}[- ]\d{2}[- ]\d{4}\b/g, 'GOV_ID', 'Possible SSN', candidates, function (value) {
+      const digits = digitsOnly(value);
+      return !digits.startsWith('000') && !digits.startsWith('666') && !digits.startsWith('9');
+    });
+
+    // Canadian SIN-style 9-digit values; Luhn is only a checksum, not proof of identity.
+    addMatches(source, /\b\d{3}[- ]?\d{3}[- ]?\d{3}\b/g, 'GOV_ID', 'Possible SIN', candidates, function (value) {
+      return passesLuhn(value);
+    });
+
+    // Global government / tax identifiers, checksum-gated where a public
+    // checksum exists. All are pattern+checksum matches, not issued-ID proof.
+    addMatches(source, /\b\d{13}[ -]?\d{2}\b/g, 'GOV_ID', 'Possible French NIR', candidates, function (value) {
+      return passesFrenchNir(value);
+    });
+    addMatches(source, /\b(?:\d{8}|[XYZ]\d{7})[ -]?[A-Z]\b/gi, 'GOV_ID', 'Possible Spanish DNI/NIE', candidates, function (value) {
+      return passesSpanishId(value);
+    });
+    addMatches(source, /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g, 'GOV_ID', 'Possible Brazil CPF', candidates, function (value) {
+      return passesBrazilCpf(value);
+    });
+    addMatches(source, /\b(?:steuer(?:liche)?[- ]?id(?:entifikationsnummer)?|steuer[- ]?idnr|idnr)\.?[ \t]*[:#]?[ \t]*(\d{2} ?\d{3} ?\d{3} ?\d{3}|\d{11})\b/gi, 'GOV_ID', 'Possible German Steuer-ID', candidates, function (value) {
+      const digits = digitsOnly(value);
+      return digits.length >= 11 && passesGermanTaxId(digits.slice(-11));
+    });
+    addMatches(source, /\bpassport\b[ \t]*(?:no\.?|number|#)?[ \t]*[:#]?[ \t]*([A-Z0-9]{6,9})\b/gi, 'GOV_ID', 'Passport number', candidates, function (value) {
+      return /\d/.test(value.replace(/^passport\b/i, ''));
+    });
+    addMatches(source, /\b(?:driver'?s?|driving|drivers)[ \t]+licen[sc]e\b[ \t]*(?:no\.?|number|#)?[ \t]*[:#]?[ \t]*([A-Z0-9]{6,18})\b/gi, 'GOV_ID', 'Driver licence number', candidates, function (value) {
+      return /\d/.test(value.replace(/licen[sc]e\b/i, ''));
+    });
+    addMatches(source, /\b[A-Z]{2} ?\d{6} ?[A-D]\b/gi, 'GOV_ID', 'Possible UK National Insurance', candidates, function (value) {
+      return isUkNationalInsurance(value);
+    });
+    addMatches(source, /\b\d{3} \d{3} \d{4}\b/g, 'GOV_ID', 'Possible UK NHS number', candidates, function (value) {
+      return passesLuhn(value);
+    });
+    addMatches(source, /\b[A-Z]{5}\d{4}[A-Z]\b/g, 'GOV_ID', 'Possible India PAN', candidates, function (value) {
+      return isIndiaPan(value);
+    });
+    addMatches(source, /\b[2-9]\d{3}[ -]\d{4}[ -]\d{4}\b/g, 'GOV_ID', 'Possible Aadhaar-style ID', candidates, function (value, start) {
+      if (!boundariesOk(source, value, start)) return false;
+      // Exactly three 4-digit groups: don't fire inside longer grouped runs
+      // (e.g. chunks of an IBAN or card number).
+      const beforeGroup = source.slice(start - 5, start - 1);
+      const beforeSep = source[start - 1] || '';
+      const beforeGroupStart = start - 6 < 0 || /[\s]/.test(source[start - 6] || ' ');
+      if (/[ -]/.test(beforeSep) && /^[A-Z0-9]{4}$/.test(beforeGroup) && beforeGroupStart) return false;
+      const after = source.slice(start + value.length, start + value.length + 6);
+      const afterMatch = /^[ -]([A-Z0-9]{2,4})(?:[^A-Z0-9]|$)/.exec(after);
+      if (afterMatch && /\d/.test(afterMatch[1])) return false;
+      return true;
+    });
+
+    // IBANs anywhere in the world: country + check digits + BBAN, MOD-97 equal to 1.
+    addMatches(source, /\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,6}(?: ?[A-Z0-9]{1,3})?\b/gi, 'ACCOUNT', 'IBAN', candidates, function (value) {
+      return passesIbanMod97(value);
+    });
+
+    // Phones: North-American formats (incl. India-style 10-digit mobiles,
+    // which share the shape), plus international (+country code) formats
+    // and UK-style 0-prefixed numbers.
+    addMatches(source, /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}/g, 'PHONE', 'Phone', candidates, function (value, start) {
+      return boundariesOk(source, value, start);
+    });
+    addMatches(source, /\+\d{1,3}(?:[ .-]\d{2,5}){2,4}/g, 'PHONE', 'International phone', candidates, function (value, start) {
+      const count = digitsOnly(value).length;
+      return count >= 9 && count <= 15 && boundariesOk(source, value, start);
+    });
+    addMatches(source, /\+\d{8,15}\b/g, 'PHONE', 'International phone', candidates, function (value, start) {
+      return boundariesOk(source, value, start);
+    });
+    addMatches(source, /\b0\d{2,3}[ .-]\d{3,4}[ .-]\d{3,4}\b/g, 'PHONE', 'Phone', candidates, function (value, start) {
+      const count = digitsOnly(value).length;
+      return count >= 10 && count <= 11 && boundariesOk(source, value, start);
+    });
+    addMatches(source, /\b0\d{4}[ .-]\d{6}\b/g, 'PHONE', 'Phone', candidates, function (value, start) {
+      return boundariesOk(source, value, start);
+    });
+    addMatches(source, /\b0\d{10}\b/g, 'PHONE', 'Phone', candidates, function (value, start) {
+      return boundariesOk(source, value, start);
+    });
+
+    addMatches(source, /\b\d{1,6}\s+(?:[A-Z0-9][\w.'’\-]*\s+){0,5}(?:street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|lane|ln|court|ct|crescent|cres|way|trail|trl|place|pl|parkway|pkwy|rue|allée|allee|calle|avenida|rua|gasse|weg|chaussee|straße|strasse|corso|via)\b\.?/gi, 'ADDRESS', 'Street address', candidates);
+    // European/Latin format: street name first, house number after it.
+    addMatches(source, /\b(?:rue|calle|avenida|rua|corso|via|gasse|weg|straße|strasse|chemin|camino)\s+(?:[\p{L}][\p{L}\p{M}'’.-]*\s+){0,4}\d{1,5}\b/giu, 'ADDRESS', 'Street address', candidates);
+    // German-style compound street names: Hauptstraße 12, Musterweg 3.
+    addMatches(source, /\b[\p{L}][\p{L}\p{M}'’.-]*(?:straße|strasse|gasse|weg)\s+\d{1,5}\b/giu, 'ADDRESS', 'Street address', candidates);
+
+    // Postal codes with distinctive shapes, anywhere: Canadian and UK
+    // formats stand alone; US ZIP / Indian PIN / German PLZ need a label
+    // (handled by the labelled capture above) to avoid flagging any 5-6
+    // digit number.
+    addMatches(source, /\b[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][ -]?\d[ABCEGHJ-NPRSTV-Z]\d\b/gi, 'ADDRESS', 'Postal code', candidates);
+    addMatches(source, /\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b/gi, 'ADDRESS', 'Postal code', candidates, function (value) {
+      return isUkPostcode(value);
+    });
+
+    addMatches(source, /[-+]?\d{1,2}\.\d{4,}[ \t]*,[ \t]*[-+]?\d{1,3}\.\d{4,}/g, 'ADDRESS', 'Location coordinates', candidates);
+    addMatches(source, /\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|127\.0\.0\.1|localhost)(?::\d{2,5})?\b/gi, 'NETWORK', 'Private/local address', candidates);
+    addMatches(source, /\bhttps?:\/\/[A-Za-z0-9.-]+\.(?:internal|local|corp|intra|lan|intranet)\b[^\s]*/gi, 'NETWORK', 'Internal URL', candidates);
+    addMatches(source, /\b[A-Za-z]:\\(?:[^\\/:*?"<>|\r\n]+\\)+[^\\/:*?"<>|\r\n\s]+/g, 'ADDRESS', 'File path', candidates);
+    addMatches(source, /\\\\[A-Za-z0-9._$-]+\\[^\s\\]+(?:\\[^\s\\]+)*/g, 'ADDRESS', 'File path', candidates);
+    addMatches(source, /(?:\/(?:home|Users))\/[A-Za-z0-9._-]+\/\S+/g, 'ADDRESS', 'File path', candidates);
+
+    addKeywordMatches(source, candidates);
+
+    return resolveMatches(source, candidates);
+  }
+
+  function findManualMatches(text, manualTerms) {
+    const source = String(text || '');
+    const lower = source.toLocaleLowerCase();
+    const matches = [];
+    for (const rawTerm of (manualTerms || [])) {
+      const term = String(typeof rawTerm === 'string' ? rawTerm : rawTerm.value || '').trim();
+      if (!term) continue;
+      const needle = term.toLocaleLowerCase();
+      let from = 0;
+      while (from < source.length) {
+        const start = lower.indexOf(needle, from);
+        if (start === -1) break;
+        matches.push({ start, end: start + term.length, value: source.slice(start, start + term.length), type: 'CUSTOM', label: 'Manually selected' });
+        from = start + Math.max(needle.length, 1);
+      }
+    }
+    return matches;
+  }
+
+  function findMatches(text, manualTerms) {
+    const source = String(text || '');
+    return resolveMatches(source, detect(source).concat(findManualMatches(source, manualTerms)));
+  }
+
+  function createVault() {
+    return { valueToToken: new Map(), tokenToValue: new Map(), counters: Object.create(null) };
+  }
+
+  function tokenFor(vault, item) {
+    const key = item.type + '\u0000' + item.value.toLocaleLowerCase();
+    if (vault.valueToToken.has(key)) return vault.valueToToken.get(key);
+    vault.counters[item.type] = (vault.counters[item.type] || 0) + 1;
+    const token = '[' + item.type + '_' + vault.counters[item.type] + ']';
+    vault.valueToToken.set(key, token);
+    vault.tokenToValue.set(token, item.value);
+    return token;
+  }
+
+  function redact(text, vault, manualTerms) {
+    const source = String(text || '');
+    const safeVault = vault || createVault();
+    const accepted = findMatches(source, manualTerms);
+
+    let safe = '';
+    let cursor = 0;
+    const items = [];
+    const seen = new Set();
+    for (const candidate of accepted) {
+      safe += source.slice(cursor, candidate.start);
+      const token = candidate.type === 'CREDENTIAL' ? '[MASKED_CREDENTIAL]' : tokenFor(safeVault, candidate);
+      safe += token;
+      if (candidate.type === 'CREDENTIAL' || !seen.has(token)) {
+        items.push({ type: candidate.type, label: candidate.label, token });
+        seen.add(token);
+      }
+      cursor = candidate.end;
+    }
+    safe += source.slice(cursor);
+    return { safe, items, vault: safeVault };
+  }
+
+  function unredact(text, vault) {
+    let restored = String(text || '');
+    if (!vault || !vault.tokenToValue) return restored;
+    const entries = Array.from(vault.tokenToValue.entries()).sort(function (a, b) { return b[0].length - a[0].length; });
+    for (const [token, value] of entries) restored = restored.split(token).join(value);
+    return restored;
+  }
+
+  function maskPreview(value) {
+    const text = String(value || '');
+    if (text.includes('@')) {
+      const parts = text.split('@');
+      const local = parts[0];
+      return (local.slice(0, 1) || '•') + '•••@' + (parts[1] || '•••');
+    }
+    const digits = digitsOnly(text);
+    if (digits.length >= 7) return '•••• ' + digits.slice(-4);
+    if (text.length <= 3) return '•••';
+    return text.slice(0, 1) + '••••' + text.slice(-1);
+  }
+
+  const api = { detect, findManualMatches, findMatches, createVault, redact, unredact, maskPreview, passesLuhn, passesIbanMod97, passesSpanishId, passesFrenchNir, passesBrazilCpf, passesGermanTaxId, shannonEntropy };
+  root.VeilPrivacy = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/*__VEIL_ENGINE_END__*/
+  </script>
+  <script>
+    /* Landing-page demo only. Runs Veil's real engine (above) locally. */
+    (function () {
+      'use strict';
+      var P = window.VeilPrivacy;
+      var input = document.getElementById('demoInput');
+      var cloakBtn = document.getElementById('demoCloakBtn');
+      var sampleBtn = document.getElementById('demoSampleBtn');
+      var clearBtn = document.getElementById('demoClearBtn');
+      var copyBtn = document.getElementById('demoCopyBtn');
+      var restoreBtn = document.getElementById('demoRestoreBtn');
+      var findings = document.getElementById('demoFindings');
+      var safeOut = document.getElementById('demoSafe');
+      var credNote = document.getElementById('demoCredNote');
+      var restoredWrap = document.getElementById('demoRestoredWrap');
+      var restoredOut = document.getElementById('demoRestored');
+      var note = document.getElementById('demoNote');
+      if (!P || !input) return;
+
+      var demoVault = null;
+      var lastSafe = '';
+      var clientSample = 'Summarize this client note: Casey from casey@northwind.example can be reached at +44 20 7946 0958. We are meeting at 10 Downing Street, London SW1A 2AA; keep the IBAN GB29 NWBK 6016 1331 9268 19 and account number: 12345678 private.';
+
+      function escapeHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+      function highlight(safe) {
+        return escapeHtml(safe).replace(/(\[(?:CUSTOM|CARD|CARD_EXPIRY|ACCOUNT|NAME|GOV_ID|EMAIL|PHONE|ADDRESS)_\d+\]|MASKED_CREDENTIAL)/g, function (m) {
+          return '<mark' + (m === 'MASKED_CREDENTIAL' ? ' class="credmark"' : '') + '>' + m + '</mark>';
+        });
+      }
+      function renderFindings(items) {
+        findings.replaceChildren();
+        if (!items.length) {
+          var none = document.createElement('span');
+          none.className = 'finding';
+          none.textContent = 'no known patterns found';
+          findings.appendChild(none);
+          return;
+        }
+        items.forEach(function (item) {
+          var chip = document.createElement('span');
+          chip.className = 'finding' + (item.type === 'CREDENTIAL' ? ' cred' : '');
+          chip.textContent = item.label + ' → ' + item.token;
+          findings.appendChild(chip);
+        });
+      }
+      function resetOutputs(message) {
+        restoredWrap.hidden = true;
+        lastSafe = '';
+        demoVault = null;
+        if (message) note.textContent = message;
+      }
+      input.addEventListener('input', function () { resetOutputs(); });
+
+      cloakBtn.addEventListener('click', function () {
+        var text = input.value;
+        demoVault = P.createVault();
+        var result = P.redact(text, demoVault, []);
+        lastSafe = result.safe;
+        renderFindings(result.items);
+        safeOut.innerHTML = text.trim() ? highlight(result.safe) : '(empty draft)';
+        credNote.hidden = !result.items.some(function (i) { return i.type === 'CREDENTIAL'; });
+        restoredWrap.hidden = true;
+        note.textContent = result.items.length
+          ? 'Cloaked ' + result.items.length + (result.items.length === 1 ? ' item' : ' items') + ' with a demo vault held only in this page’s memory. Press “Restore tokens (demo)” to undo the tokenization here.'
+          : 'No known patterns found in this text. Try the sample, or add a labelled name like “Name: …”. Patterns can miss unlabeled names and unusual identifiers.';
+      });
+
+      sampleBtn.addEventListener('click', function () {
+        input.value = clientSample;
+        resetOutputs('Client-note sample loaded. This one needs a manual mask in real life — in the extension, select “Casey” and choose “Mask selection with Veil”.');
+        input.focus();
+      });
+
+      clearBtn.addEventListener('click', function () {
+        input.value = '';
+        safeOut.textContent = '(empty draft)';
+        findings.replaceChildren();
+        var chip = document.createElement('span');
+        chip.className = 'finding';
+        chip.textContent = 'press “Cloak with Veil”';
+        findings.appendChild(chip);
+        credNote.hidden = true;
+        resetOutputs();
+        input.focus();
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (!lastSafe) { note.textContent = 'Cloak something first, then copy the safe text.'; return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastSafe).then(function () {
+            note.textContent = 'Cloaked text copied. This is the version that is safe to paste into a model.';
+          }, function () { note.textContent = 'Clipboard access was blocked by this browser — select the cloaked text and copy it manually.'; });
+        } else {
+          note.textContent = 'Clipboard API unavailable here — select the cloaked text and copy it manually.';
+        }
+      });
+
+      restoreBtn.addEventListener('click', function () {
+        if (!demoVault || !lastSafe) {
+          note.textContent = 'Cloak a draft first — restore needs the demo vault created by cloaking.';
+          return;
+        }
+        restoredOut.textContent = P.unredact(lastSafe, demoVault);
+        restoredWrap.hidden = false;
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veil</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="../icons/icon48.png" alt="" width="32" height="32">
+    <div>
+      <strong>veil</strong>
+      <span>CLOAK BEFORE AI</span>
+    </div>
+    <span class="version" id="version">v0.1.0</span>
+  </header>
+
+  <p class="site" id="siteStatus">Checking this tab…</p>
+  <div class="detected" id="detected" hidden></div>
+
+  <label class="row">
+    <span>Watch this site</span>
+    <input type="checkbox" id="siteToggle">
+  </label>
+  <label class="row">
+    <span>Warn before I send</span>
+    <input type="checkbox" id="warnToggle">
+  </label>
+  <label class="row">
+    <span>Scan attachments (PDF / Word / text)</span>
+    <input type="checkbox" id="attachToggle">
+  </label>
+  <label class="row">
+    <span>Shield private composer on this site <small class="dim">(experimental)</small></span>
+    <input type="checkbox" id="shieldToggle">
+  </label>
+
+  <fieldset>
+    <legend> sensitivity — what interrupts you</legend>
+    <label class="radio">
+      <input type="radio" name="sensitivity" value="basic" id="sensBasic">
+      <span><strong>Basic</strong><small>Only credentials, cards and ID numbers interrupt. Everything else is badge-only.</small></span>
+    </label>
+    <label class="radio">
+      <input type="radio" name="sensitivity" value="balanced" id="sensBalanced">
+      <span><strong>Balanced</strong><small>Critical + account / confidential wording interrupt; emails and phones badge-only.</small></span>
+    </label>
+    <label class="radio">
+      <input type="radio" name="sensitivity" value="strict" id="sensStrict">
+      <span><strong>Strict</strong><small>Every finding interrupts before sending.</small></span>
+    </label>
+  </fieldset>
+
+  <div id="mutedWrap" hidden>
+    <p class="legend">Muted warning types</p>
+    <div id="mutedList"></div>
+  </div>
+
+  <fieldset>
+    <legend>Other AI sites (custom domains)</legend>
+    <p class="note" style="margin-top:0">Add any AI chat site. Veil asks your permission for that exact domain, then watches its message box like the built-in sites. For a local Ollama UI (e.g. Open WebUI), enter <code>localhost</code>.</p>
+    <div class="domain-row">
+      <input type="text" id="domainInput" placeholder="chat.example.com" aria-label="Custom AI site domain">
+      <button id="domainAddBtn" type="button">Add</button>
+    </div>
+    <div id="domainList"></div>
+    <p class="note" id="domainNote" role="status" aria-live="polite" hidden></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>When I cloak a draft</legend>
+    <label class="radio">
+      <input type="radio" name="strategy" value="tokenize" id="strategyTokenize">
+      <span><strong>Tokenize</strong><small>Replace with [EMAIL_1]; restore replies in this tab.</small></span>
+    </label>
+    <label class="radio">
+      <input type="radio" name="strategy" value="mask" id="strategyMask">
+      <span><strong>Mask</strong><small>Replace with [MASKED_EMAIL]; originals are never kept.</small></span>
+    </label>
+  </fieldset>
+
+  <div class="actions">
+    <button id="cloakBtn" type="button">Cloak current draft</button>
+    <button id="restoreBtn" type="button">Restore a reply…</button>
+    <button id="clearBtn" type="button" class="ghost">Clear this tab’s vault</button>
+  </div>
+
+  <p class="stats" id="stats"></p>
+  <p class="note">Detection runs in the page, on your device. The restore vault lives only in the tab’s memory — settings are the only thing saved, and they contain no prompt text.</p>
+
+  <nav>
+    <a href="https://mihirhbhatt.github.io/veil/" target="_blank" rel="noreferrer">Landing page</a>
+    <a href="https://github.com/mihirhbhatt/veil" target="_blank" rel="noreferrer">Source &amp; web app ↗</a>
+  </nav>
+
+  <script src="popup.js"></script>
+</body>
+</html>

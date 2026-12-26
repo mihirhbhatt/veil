@@ -6,6 +6,7 @@ import unittest
 import urllib.error
 from pathlib import Path
 import urllib.request
+from unittest.mock import patch
 
 from server import Handler, VeilServer
 
@@ -64,6 +65,27 @@ class ServerSecurityTests(unittest.TestCase):
             result = json.load(response)["result"]
         self.assertEqual(result["safe_text"], "Email [EMAIL_1]")
         self.assertNotIn("synthetic@example.test", result["safe_text"])
+
+    def test_cli_cloaks_through_local_server(self):
+        base, _ = self.start()
+        result = subprocess.run(
+            [sys.executable, "veil_cli.py", "--endpoint", base, "cloak", "--format", "text"],
+            cwd=str(Path(__file__).resolve().parents[1]),
+            input="Email synthetic@example.test", capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "Email [EMAIL_1]")
+        self.assertNotIn("synthetic@example.test", result.stderr)
+
+    def test_detection_engine_failure_returns_service_unavailable(self):
+        base, _ = self.start()
+        body = json.dumps({"name": "veil.cloak", "arguments": {"text": "synthetic@example.test"}}).encode()
+        request = urllib.request.Request(base + "/api/skills/run", data=body, headers={"Content-Type": "application/json"}, method="POST")
+        with patch("skills.subprocess.run", side_effect=FileNotFoundError):
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                self.opener().open(request)
+        self.assertEqual(caught.exception.code, 503)
+        self.assertNotIn("synthetic@example.test", caught.exception.read().decode("utf-8"))
 
     def test_chat_rejects_cross_origin_post(self):
         base, server = self.start()

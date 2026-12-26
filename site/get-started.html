@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Get started with Veil's Chrome extension and local CLI, and learn what to review before sharing text with an AI tool.">
+  <title>Get started with Veil — browser and CLI</title>
+  <link rel="icon" type="image/png" href="assets/logo-mark.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f5f2;
+      --surface: #fff;
+      --ink: #222727;
+      --muted: #596462;
+      --line: #d7ddda;
+      --teal: #087c7f;
+      --teal-dark: #075c60;
+      --teal-soft: #dff2f0;
+      --dark: #172a2b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 85px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    a { color: var(--teal-dark); text-underline-offset: 3px; }
+    a:hover { color: var(--teal); }
+    :focus-visible { outline: 3px solid #087c7f; outline-offset: 4px; }
+    .skip { position: absolute; left: 16px; top: -80px; z-index: 20; padding: 8px 12px; background: white; }
+    .skip:focus { top: 10px; }
+    .wrap { width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
+    .topbar { position: sticky; top: 0; z-index: 10; background: rgba(245,245,242,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); }
+    .topbar__inner { min-height: 65px; display: flex; align-items: center; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-weight: 750; letter-spacing: -.04em; font-size: 19px; white-space: nowrap; margin-right: auto; }
+    .brand img { display: block; border-radius: 7px; }
+    .brand span { color: var(--teal); }
+    .nav { display: flex; align-items: center; gap: 6px; }
+    .nav a { padding: 8px 11px; color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; border-radius: 4px; }
+    .nav a:hover, .nav .nav__active { color: var(--teal-dark); background: var(--teal-soft); }
+    main { overflow: clip; }
+    .hero { position: relative; padding: 91px 0 74px; border-bottom: 1px solid var(--line); }
+    .hero::before { content: ""; position: absolute; inset: 0 0 0 40%; pointer-events: none; background-image: radial-gradient(#8cbfbb 1px, transparent 1px); background-size: 10px 10px; opacity: .25; mask-image: linear-gradient(90deg, transparent, #000 50%, #000); }
+    .hero__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 56px; align-items: center; }
+    .eyebrow { margin: 0 0 18px; color: var(--teal-dark); font: 700 11px/1.5 var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 760px; margin-bottom: 22px; font-size: clamp(42px, 5.3vw, 68px); font-weight: 750; line-height: 1.03; letter-spacing: -.055em; }
+    h1 span { color: var(--teal); }
+    .lead { max-width: 570px; color: var(--muted); font-size: 17px; line-height: 1.65; }
+    .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 25px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 43px; padding: 10px 15px; border: 1px solid #899491; border-radius: 4px; background: transparent; color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 700; }
+    .button:hover { border-color: var(--teal); color: var(--teal-dark); background: #fff; }
+    .button--primary { color: #fff; border-color: var(--dark); background: var(--dark); }
+    .button--primary:hover { color: #fff; border-color: var(--teal-dark); background: var(--teal-dark); }
+    .hero__meta { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 29px; color: var(--muted); font: 11px/1.5 var(--mono); }
+    .hero__meta span::before { content: "●"; color: var(--teal); margin-right: 7px; }
+    .preview { position: relative; background: var(--surface); border: 1px solid #cbd6d2; box-shadow: 8px 8px 0 rgba(8,124,127,.09); }
+    .preview__head { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); color: var(--muted); font: 700 10px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+    .preview__head::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+    .preview__body { padding: 23px 20px; }
+    .preview__label { color: var(--muted); font: 700 10px/1.5 var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+    .preview__text { margin: 9px 0 18px; color: var(--ink); font: 13px/1.7 var(--mono); overflow-wrap: anywhere; }
+    .preview__arrow { display: block; margin: -4px 0 14px; color: var(--teal); font-weight: 700; }
+    .token { color: var(--teal-dark); background: var(--teal-soft); padding: 2px 4px; }
+    .preview__foot { padding: 11px 18px; background: #eef7f5; color: var(--teal-dark); font: 11px/1.5 var(--mono); }
+    .notice { margin: 28px 0 0; padding: 14px 18px; border-left: 3px solid var(--teal); background: #e8f4f2; color: #345250; font-size: 13px; }
+    section { padding: 80px 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 26px; }
+    .section-head .eyebrow { margin-bottom: 8px; }
+    h2 { margin-bottom: 0; font-size: clamp(28px, 3vw, 37px); line-height: 1.15; letter-spacing: -.035em; }
+    .section-head > p { max-width: 350px; margin-bottom: 2px; color: var(--muted); font-size: 14px; }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .card { position: relative; display: flex; flex-direction: column; min-height: 226px; padding: 25px; background: var(--surface); border: 1px solid var(--line); }
+    .card:hover { border-color: #85b7b2; }
+    .card__top { display: flex; justify-content: space-between; gap: 20px; color: var(--muted); font: 11px/1.5 var(--mono); }
+    .tag { color: var(--teal-dark); font: 700 10px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+    .card h3 { margin: 24px 0 8px; font-size: 22px; line-height: 1.2; letter-spacing: -.03em; }
+    .card p { max-width: 52ch; color: var(--muted); font-size: 14px; }
+    .card__link { margin-top: auto; padding-top: 10px; font-size: 13px; font-weight: 700; text-decoration: none; }
+    .guide { border-top: 1px solid var(--line); }
+    .guide__layout { display: grid; grid-template-columns: minmax(200px, .75fr) minmax(0, 1.25fr); gap: 65px; }
+    .guide__intro h2 { margin-bottom: 14px; }
+    .guide__intro > p:not(.eyebrow) { color: var(--muted); max-width: 35ch; }
+    .guide__intro .tag { display: inline-block; padding: 6px 9px; background: var(--teal-soft); }
+    .steps { margin: 0; padding: 0; list-style: none; counter-reset: steps; }
+    .steps li { position: relative; padding: 0 0 23px 45px; counter-increment: steps; }
+    .steps li:not(:last-child)::after { content: ""; position: absolute; top: 27px; bottom: 0; left: 14px; border-left: 1px solid var(--line); }
+    .steps li::before { content: counter(steps, decimal-leading-zero); position: absolute; left: 0; top: 2px; color: var(--teal-dark); font: 700 11px/1.5 var(--mono); }
+    .steps h3 { margin: 0 0 5px; font-size: 16px; letter-spacing: -.01em; }
+    .steps p { margin: 0; color: var(--muted); font-size: 14px; }
+    code { font-family: var(--mono); font-size: .9em; }
+    p code, li code { color: var(--teal-dark); overflow-wrap: anywhere; }
+    .codebox { margin: 13px 0 0; background: var(--dark); color: #e5f3ef; border: 1px solid #294441; }
+    .codebox__label { padding: 9px 13px; border-bottom: 1px solid #36524e; color: #b1d1cb; font: 10px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    pre { margin: 0; padding: 15px; overflow-x: auto; font: 12.5px/1.7 var(--mono); }
+    pre code { color: inherit; font: inherit; }
+    details { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); }
+    summary { padding: 13px 16px; cursor: pointer; color: var(--ink); font-weight: 700; font-size: 13px; }
+    details .detail__content { padding: 0 16px 16px; }
+    details .detail__content p { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+    .limits { background: #e5f2ef; border-block: 1px solid #c8dfd9; }
+    .limits__grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 65px; }
+    .limits h2 { margin-bottom: 14px; }
+    .limits p, .limits li { color: #3e5955; font-size: 14px; }
+    .limits ul { margin: 0; padding-left: 20px; }
+    .limits li + li { margin-top: 10px; }
+    .resources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .resource { display: block; padding: 20px; border: 1px solid var(--line); background: white; color: var(--ink); text-decoration: none; }
+    .resource:hover { color: var(--teal-dark); border-color: #85b7b2; }
+    .resource strong { display: block; margin-bottom: 4px; font-size: 14px; }
+    .resource span { display: block; color: var(--muted); font-size: 13px; }
+    footer { border-top: 1px solid var(--line); padding: 26px 0 38px; color: var(--muted); font-size: 12px; }
+    .footer__inner { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .footer__links { display: flex; flex-wrap: wrap; gap: 18px; }
+    @media (max-width: 850px) {
+      .hero__grid { grid-template-columns: 1fr; gap: 35px; }
+      .preview { max-width: 470px; }
+      .guide__layout, .limits__grid { grid-template-columns: 1fr; gap: 28px; }
+      .guide__intro > p:not(.eyebrow) { max-width: 65ch; }
+    }
+    @media (max-width: 600px) {
+      .wrap { width: min(100% - 32px, 1200px); }
+      .topbar__inner { align-items: flex-start; flex-direction: column; gap: 0; padding-top: 12px; }
+      .nav { width: 100%; overflow-x: auto; padding: 5px 0 8px; }
+      .nav a:first-child { padding-left: 0; }
+      .hero { padding: 60px 0 50px; }
+      .hero::before { inset-inline-start: 20%; }
+      .lead { font-size: 16px; }
+      section { padding: 60px 0; }
+      .section-head { display: block; }
+      .section-head > p { margin-top: 10px; }
+      .cards, .resources { grid-template-columns: 1fr; }
+      .card { min-height: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="./" aria-label="Veil home"><img src="assets/logo-mark.png" width="27" height="27" alt="">veil <span>×</span> guide</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="./">Home</a>
+        <a class="nav__active" href="#workflows">Get started</a>
+        <a href="#browser">Browser</a>
+        <a href="#cli">CLI</a>
+        <a href="https://github.com/mihirhbhatt/veil">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="hero">
+      <div class="wrap">
+        <div class="hero__grid">
+          <div>
+            <p class="eyebrow">Local-first tools for working with AI</p>
+            <h1>Think freely.<br><span>Share carefully.</span></h1>
+            <p class="lead">Veil helps you spot and cloak sensitive-looking information before sharing a prompt. Use it in your browser or build it into a local agent workflow.</p>
+            <div class="actions">
+              <a class="button button--primary" href="#workflows">Choose your workflow ↓</a>
+              <a class="button" href="./#demo">Try the live demo ↗</a>
+              <a class="button" href="https://github.com/mihirhbhatt/veil">View the source ↗</a>
+            </div>
+            <div class="hero__meta"><span>Browser + CLI</span><span>Shared detection engine</span><span>Prototype</span></div>
+          </div>
+          <div class="preview" aria-label="Example of a cloaked prompt">
+            <div class="preview__head">A simple example</div>
+            <div class="preview__body">
+              <div class="preview__label">Synthetic draft</div>
+              <p class="preview__text">Email morgan@example.test</p>
+              <span class="preview__arrow" aria-hidden="true">↓</span>
+              <div class="preview__label">After cloaking</div>
+              <p class="preview__text">Email <span class="token">[EMAIL_1]</span></p>
+            </div>
+            <div class="preview__foot">Review the result before you share it.</div>
+          </div>
+        </div>
+        <p class="notice"><strong>Before you begin:</strong> Veil is a prototype, not a guarantee. Pattern-based detection can miss sensitive information; always review the outgoing text.</p>
+      </div>
+    </div>
+
+    <section id="workflows">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">Two ways to use Veil</p><h2>Choose your workflow</h2></div>
+          <p>One shared detection engine, with a different setup for each way of working.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <div class="card__top"><span>01 / IN YOUR BROWSER</span><span class="tag">Chrome extension</span></div>
+            <h3>Cloak a chat draft</h3>
+            <p>See findings while you write on supported AI chat sites. Review a cloaked draft before sending it.</p>
+            <a class="card__link" href="#browser">Set up the extension →</a>
+          </article>
+          <article class="card">
+            <div class="card__top"><span>02 / IN YOUR TERMINAL</span><span class="tag">Local CLI</span></div>
+            <h3>Integrate with an agent</h3>
+            <p>Inspect or cloak text through a local server, then pass the reviewed result to your agent or model.</p>
+            <a class="card__link" href="#cli">Set up the CLI →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide" id="browser">
+      <div class="wrap guide__layout">
+        <div class="guide__intro">
+          <p class="eyebrow">01 / Browser extension</p>
+          <h2>Privacy in the places you chat.</h2>
+          <p>Veil detects patterns in the browser tab and can replace them with tokens. The extension does not need the Veil server or Ollama.</p>
+          <span class="tag">Chrome · unpacked install</span>
+        </div>
+        <ol class="steps">
+          <li><h3>Get the files</h3><p>Clone or download the <a href="https://github.com/mihirhbhatt/veil">Veil repository</a> and locate its <code>extension</code> folder.</p></li>
+          <li><h3>Load the extension</h3><p>In Chrome, open <code>chrome://extensions</code>, turn on <strong>Developer mode</strong>, select <strong>Load unpacked</strong>, and choose the <code>extension</code> folder.</p></li>
+          <li><h3>Choose your warning level</h3><p>Open or reload a supported chat, open the Veil popup, and enable watching and warnings. Choose <strong>Strict</strong> to interrupt for every detected type. The default <strong>Balanced</strong> setting shows emails and phones on the badge but does not interrupt for them.</p></li>
+          <li><h3>Try it with a synthetic email</h3><p>Type <code>Email morgan@example.test</code> and press Enter. Choose <strong>Cloak draft, keep editing</strong>, then confirm the draft contains <code>[EMAIL_1]</code> before sending. If the editor does not accept a replacement, Veil stops the automatic send.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="guide" id="cli">
+      <div class="wrap guide__layout">
+        <div class="guide__intro">
+          <p class="eyebrow">02 / Local CLI</p>
+          <h2>A checkpoint for agent workflows.</h2>
+          <p>The CLI talks to a local Veil server. Your agent or integration must explicitly call Veil and forward only the reviewed output.</p>
+          <span class="tag">Python 3.10+ · Node.js 20+</span>
+        </div>
+        <div>
+          <ol class="steps">
+            <li>
+              <h3>Start the local server</h3>
+              <p>Install Python and Node.js, then open a terminal in a folder where you want the repository. Leave this terminal running.</p>
+              <div class="codebox"><div class="codebox__label">Windows / PowerShell</div><pre><code>git clone https://github.com/mihirhbhatt/veil.git
+cd .\veil
+python .\server.py</code></pre></div>
+            </li>
+            <li>
+              <h3>Cloak a sample</h3>
+              <p>Open a second PowerShell window in the Veil folder and run:</p>
+              <div class="codebox"><div class="codebox__label">Windows / PowerShell · synthetic data</div><pre><code>'Email morgan@example.test' | python .\veil_cli.py cloak --format text</code></pre></div>
+              <p>Expected stdout: <code>Email [EMAIL_1]</code>. A vault ID may be printed separately to stderr.</p>
+            </li>
+            <li><h3>Review and forward</h3><p>Pass only the cloaked text to the model. The CLI does not automatically intercept requests from other agents. Use stdin for real input rather than putting it in command arguments or shell history.</p></li>
+          </ol>
+          <details>
+            <summary>Using macOS or Linux?</summary>
+            <div class="detail__content">
+              <p>Start the server from the cloned folder:</p>
+              <div class="codebox"><pre><code>python3 server.py</code></pre></div>
+              <p>In another terminal in the same folder:</p>
+              <div class="codebox"><pre><code>printf 'Email morgan@example.test' | python3 veil_cli.py cloak --format text</code></pre></div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="limits" id="limits">
+      <div class="wrap limits__grid">
+        <div><p class="eyebrow">Know the boundaries</p><h2>Helpful, not infallible.</h2><p>Privacy depends on what you share and where you share it. Veil is one part of that review.</p></div>
+        <ul>
+          <li><strong>Detection is heuristic.</strong> Names without labels, unusual identifiers, contextual clues, and other sensitive content can be missed. Manually protect anything Veil misses.</li>
+          <li><strong>Browser interception is best effort.</strong> Site interfaces change, and a site may read text typed in its composer before it is sent. Review the draft and use synthetic data for testing.</li>
+          <li><strong>Tokens are not encryption.</strong> Reversible aliases are kept in local memory; detected credentials are permanently masked. Backend restoration requires separate authorization.</li>
+          <li><strong>Not a compliance certification.</strong> Do not treat Veil as proof of compliance or a substitute for security and privacy review.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="resources">
+      <div class="wrap">
+        <div class="section-head"><div><p class="eyebrow">Go further</p><h2>More resources</h2></div><p>Explore the project, see the detector in action, and read the privacy details.</p></div>
+        <div class="resources">
+          <a class="resource" href="./#demo"><strong>Try the live demo ↗</strong><span>Test the detector with synthetic text in your browser.</span></a>
+          <a class="resource" href="https://github.com/mihirhbhatt/veil#backend-skills-and-cli"><strong>CLI documentation ↗</strong><span>Explore strategies, skill schemas, and authorized restoration.</span></a>
+          <a class="resource" href="privacy.html"><strong>Privacy overview ↗</strong><span>Read about local processing, storage, and limitations.</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer__inner">
+      <span>Veil · Local-first prototype · Use synthetic data when testing</span>
+      <nav class="footer__links" aria-label="Footer"><a href="./">Veil home</a><a href="privacy.html">Privacy</a><a href="https://github.com/mihirhbhatt/veil">GitHub ↗</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

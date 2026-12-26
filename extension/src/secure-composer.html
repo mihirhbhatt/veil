@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veil Shield — private composer</title>
+  <link rel="stylesheet" href="secure-composer.css">
+</head>
+<body>
+  <main class="card">
+    <header>
+      <img src="../icons/icon48.png" alt="" width="26" height="26">
+      <div>
+        <h1>Veil Shield</h1>
+        <p>Private composer (experimental). The AI site can’t read what you type here. Nothing leaves this window until you approve below.</p>
+      </div>
+    </header>
+
+    <label class="label" for="draft">Your message</label>
+    <textarea id="draft" rows="9" placeholder="Write here privately… Veil scans as you type." aria-label="Private draft"></textarea>
+
+    <div class="label">Findings (masked — no values are shown here)</div>
+    <div id="findings" aria-live="polite"><p class="muted">Start typing to scan.</p></div>
+
+    <div class="label">What will be inserted into the chat</div>
+    <pre id="safePreview">(nothing yet)</pre>
+
+    <div class="actions">
+      <button id="approveBtn" type="button" class="primary">Insert cloaked text into chat</button>
+      <button id="originalBtn" type="button" class="danger">Insert original anyway</button>
+      <button id="cancelBtn" type="button">Cancel</button>
+    </div>
+    <p class="muted small">Inserting writes the approved text into the site’s composer for you to review and send. Veil does not send it automatically. Credentials are permanently masked and never stored.</p>
+  </main>
+  <script src="secure-composer.js"></script>
+</body>
+</html>

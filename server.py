@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 
 from providers import ProviderError, build_provider, provider_settings
 from security_checks import evaluate_security
-from skills import PrivacySkills, SkillError, skill_definitions, skill_examples
+from skills import EngineUnavailable, PrivacySkills, SkillError, skill_definitions, skill_examples
 
 SKILLS = PrivacySkills()
 
@@ -187,6 +187,9 @@ class Handler(SimpleHTTPRequestHandler):
         approval = self.headers.get("X-Veil-Uncloak-Token")
         try:
             result = SKILLS.run(name, arguments, approval_token=approval)
+        except EngineUnavailable as exc:
+            self._json(503, {"error": str(exc)})
+            return
         except SkillError as exc:
             self._json(403 if name == "veil.uncloak" else 400, {"error": str(exc)})
             return

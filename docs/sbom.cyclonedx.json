@@ -1,0 +1,630 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:d91decd4-4716-5de3-9540-f7de5d451f90",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-26T02:46:27Z",
+    "tools": [
+      {
+        "service": {
+          "name": "scripts/gen-sbom.py",
+          "version": "1",
+          "group": "veil"
+        }
+      }
+    ],
+    "component": {
+      "bom-ref": "veil:extension",
+      "type": "application",
+      "name": "Veil \u2014 Cloak sensitive data before AI (Chrome extension)",
+      "version": "0.4.0",
+      "description": "Local-first MV3 extension + shared engine. No third-party runtime dependencies; platform APIs only.",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/mihirhbhatt/veil"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/mihirhbhatt/veil"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:thirdPartyDependencies",
+          "value": "none (extension runtime)"
+        },
+        {
+          "name": "veil:language",
+          "value": "JavaScript (browser), Python (local backend/CLI)"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "veil:privacy.js",
+      "type": "file",
+      "name": "privacy.js",
+      "version": "0.4.0",
+      "description": "Shared pattern/checksum detection engine (single source of truth)",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "147680b8acff36930e68c4d2c534cbd6a925ba4f75b0a458635a63d1cf92bc8d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "privacy.js"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:engine_bridge.js",
+      "type": "file",
+      "name": "engine_bridge.js",
+      "version": "0.4.0",
+      "description": "Local Node.js bridge to the shared detection engine",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "18fb73cf5f10685dc83cab1a9516917ee9e23f3a17ddb29fe157488c46604627"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "engine_bridge.js"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:skills.py",
+      "type": "file",
+      "name": "skills.py",
+      "version": "0.4.0",
+      "description": "Python CLI/backend skills using the shared detector",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1e08cc89e68ae3866a9ee13f127cdbbc9aab8dc2502006db20259a5c182930dc"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "skills.py"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:providers.py",
+      "type": "file",
+      "name": "providers.py",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d63793af315e0eb15ce6c52564f9ebd5960bdf9203d330edcc22b695b4feaf98"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "providers.py"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:veil_cli.py",
+      "type": "file",
+      "name": "veil_cli.py",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a1059176274c218e43631ea420f3145c7cb10bf38ddc4d95b1507c1c2955ae9a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "veil_cli.py"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:server.py",
+      "type": "file",
+      "name": "server.py",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "aa78372ff53490600bc073b00777938e42358cba7a0d32fb9bbeb4544359f881"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "server.py"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:security_checks.py",
+      "type": "file",
+      "name": "security_checks.py",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9f146b277656137b7b1e7da9c953bff295a569cb49c6d4dcfdfdb8fc2dc6ee8d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "security_checks.py"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:app.js",
+      "type": "file",
+      "name": "app.js",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "aedbcd63342a3fbd2d84486af4b986cb33b5dbbd1f17c4b3ad3d187d048d321c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "app.js"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/manifest.json",
+      "type": "file",
+      "name": "extension/manifest.json",
+      "version": "0.4.0",
+      "description": "MV3 manifest: least-privilege permissions",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "00eac98395186d5000c023af379398ab8cbeb5344bbd5310a922622a254fd893"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/manifest.json"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/src/privacy.js",
+      "type": "file",
+      "name": "extension/src/privacy.js",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "147680b8acff36930e68c4d2c534cbd6a925ba4f75b0a458635a63d1cf92bc8d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/src/privacy.js"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/src/content.js",
+      "type": "file",
+      "name": "extension/src/content.js",
+      "version": "0.4.0",
+      "description": "Extension content script: badge, panel, warning, Shield overlay, attachment watching",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cbc67f53188f6510eddabe4905ce72157f61f85622e38bacdc99e43993774758"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/src/content.js"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/src/background.js",
+      "type": "file",
+      "name": "extension/src/background.js",
+      "version": "0.4.0",
+      "description": "Extension service worker: settings defaults, menus, custom-domain registration, Shield relay",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e6951a557c9910268cbd50a2af3f3ed7a23eeecf75d0b6845d2102ca0909a483"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/src/background.js"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/src/docx.js",
+      "type": "file",
+      "name": "extension/src/docx.js",
+      "version": "0.4.0",
+      "description": "On-device DOCX text extraction (body, comments, headers/footers, properties)",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c236c89ccd3e100b79f877ecb471a9851f4d1cd8e116b2ae72f0b060e5557aec"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/src/docx.js"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/src/pdf.js",
+      "type": "file",
+      "name": "extension/src/pdf.js",
+      "version": "0.4.0",
+      "description": "On-device basic PDF text extraction (FlateDecode content streams)",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7ab34863a56856ff0f804c3928a8ea0231ae5dc9706d0ceb57d6d82e9d39a380"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/src/pdf.js"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/src/popup.html",
+      "type": "file",
+      "name": "extension/src/popup.html",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a5c44a0378613a79f64099f7ef246e5d09ecd1e0b9724905ba68e99d187ad89c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/src/popup.html"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/src/popup.css",
+      "type": "file",
+      "name": "extension/src/popup.css",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7268ad790a4e7a2f1f425a515f15d16063d3a6bd30d3577fc2379bd3d5a10e62"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/src/popup.css"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/src/popup.js",
+      "type": "file",
+      "name": "extension/src/popup.js",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4feded9ca399200850d852cc2321a7a692282e3ee0fc7becf17140571f35655e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/src/popup.js"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/src/welcome.html",
+      "type": "file",
+      "name": "extension/src/welcome.html",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7eaa5533a310f8a1d648bd3b305354209a468c0a63cb2fab95bcabc5de9d49fb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/src/welcome.html"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/src/secure-composer.html",
+      "type": "file",
+      "name": "extension/src/secure-composer.html",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0b32038be8f881eac959809c6f0ee2e6b6c754315e5ba1ff593eefbc250ca910"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/src/secure-composer.html"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/src/secure-composer.css",
+      "type": "file",
+      "name": "extension/src/secure-composer.css",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "31709284d53258fdc741259dd9ba666cc94fdaf105378c58e30ad9ded1a7fd8f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/src/secure-composer.css"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/src/secure-composer.js",
+      "type": "file",
+      "name": "extension/src/secure-composer.js",
+      "version": "0.4.0",
+      "description": "Shield Mode private composer page logic (extension origin)",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "70f079efc7034b72cd025382390eea04c48df78bf14287ba4114ccd8d892ea4c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/src/secure-composer.js"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:extension/icons/icon.svg",
+      "type": "file",
+      "name": "extension/icons/icon.svg",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0784297c7b8bcaf9fad78c764988974f7887d30ec5b6f098205e8dd781c9744f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "extension/icons/icon.svg"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:site/index.html",
+      "type": "file",
+      "name": "site/index.html",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c852f452ce17ca7e8f47dccf53ac8a934dc99ce5e6c27a4101156de3a45d610d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "site/index.html"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "bom-ref": "veil:site/privacy.html",
+      "type": "file",
+      "name": "site/privacy.html",
+      "version": "0.4.0",
+      "description": "Veil shipped source file",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4ba7d09db84e5170b8a007eabca3f792cda961992cfeed71125402d3d9cc80d8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "veil:path",
+          "value": "site/privacy.html"
+        },
+        {
+          "name": "veil:thirdParty",
+          "value": "false"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "veil:extension",
+      "dependsOn": [
+        "veil:privacy.js",
+        "veil:engine_bridge.js",
+        "veil:skills.py",
+        "veil:providers.py",
+        "veil:veil_cli.py",
+        "veil:server.py",
+        "veil:security_checks.py",
+        "veil:app.js",
+        "veil:extension/manifest.json",
+        "veil:extension/src/privacy.js",
+        "veil:extension/src/content.js",
+        "veil:extension/src/background.js",
+        "veil:extension/src/docx.js",
+        "veil:extension/src/pdf.js",
+        "veil:extension/src/popup.html",
+        "veil:extension/src/popup.css",
+        "veil:extension/src/popup.js",
+        "veil:extension/src/welcome.html",
+        "veil:extension/src/secure-composer.html",
+        "veil:extension/src/secure-composer.css",
+        "veil:extension/src/secure-composer.js",
+        "veil:extension/icons/icon.svg",
+        "veil:site/index.html",
+        "veil:site/privacy.html"
+      ]
+    }
+  ]
+}

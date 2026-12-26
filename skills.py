@@ -9,78 +9,26 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import os
-import re
 import secrets
+import subprocess
 import threading
 import time
-import unicodedata
 from collections import OrderedDict, deque
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 MAX_TEXT_CHARS = 100_000
-
-PATTERNS = [
-    ("CREDENTIAL", "Possible credential", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{20,})\b"), None),
-    ("CREDENTIAL", "Possible credential", re.compile(r"-----BEGIN ((?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY)-----[\s\S]*?-----END \1-----"), None),
-    ("EMAIL", "Email", re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I), None),
-    ("CARD", "Possible payment card", re.compile(r"\b(?:\d[ -]?){13,19}\b"), "luhn"),
-    ("GOV_ID", "Possible SSN", re.compile(r"\b\d{3}[- ]\d{2}[- ]\d{4}\b"), "ssn"),
-    ("GOV_ID", "Possible SIN", re.compile(r"\b\d{3}[- ]?\d{3}[- ]?\d{3}\b"), "luhn"),
-    ("PHONE", "Phone", re.compile(r"(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}"), "phone"),
-    ("ADDRESS", "Street address", re.compile(r"\b\d{1,6}\s+(?:[A-Z0-9][\w.'’\-]*\s+){0,5}(?:street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|lane|ln|court|ct|crescent|cres|way|trail|trl|place|pl|parkway|pkwy)\b\.?", re.I), None),
-]
-PRIORITY = {"CREDENTIAL": -2, "ACCOUNT": -1, "CARD": 0, "CARD_EXPIRY": 0, "GOV_ID": 1, "EMAIL": 2, "PHONE": 3, "ADDRESS": 4, "NAME": 5, "CUSTOM": 9}
-CAPTURED_VALUES = [
-    ("CREDENTIAL", "Possible credential", re.compile(r"""\b(?:[A-Z0-9]+[_-])*(?:password|passwd|pwd|api[_-]?key|access[_-]?token|client[_-]?secret|secret[_-]?access[_-]?key|secret[_-]?key|token)["']?[ \t]*[:=][ \t]*(?:"((?:\\[^\r\n]|[^"\\\r\n])+)"|'((?:\\[^\r\n]|[^'\\\r\n])+)'|([^\s"'`,;}\]]+))""", re.I)),
-    ("CREDENTIAL", "Possible credential", re.compile(r"\bBearer[ \t]+([A-Z0-9._~+/=-]{8,})", re.I)),
-    ("CREDENTIAL", "Card security code", re.compile(r"""\b(?:cvv2?|cvc2?|cid|(?:card[ _-]+)?security[ _-]+code)["']?(?:[ \t]*[:=#][ \t]*|[ \t]+)["']?([0-9]+)""", re.I)),
-    ("NAME", "Possible name", re.compile(r"""\b(?:(?:full|first|last|legal|customer|client|patient|employee|account)[ _-]+)?name\b["']?[ \t]*[:=][ \t]*["']?([^\W\d_](?:[^\W\d_]|[\u0300-\u036f'’.-])*(?:[ \t]+(?!(?:(?:full|first|last|legal|customer|client|patient|employee|account)[ _-]+)?name\b["']?[ \t]*[:=])[^\W\d_](?:[^\W\d_]|[\u0300-\u036f'’.-])*)*)""", re.I)),
-    ("ACCOUNT", "Possible account number", re.compile(r"""\b(?:bank[ _-]+)?(?:account|acct)(?:[ _-]*(?:number|no\.?|num))?["']?(?:[ \t]*[:=#][ \t]*|[ \t]+)["']?([0-9](?:[0-9 -]*[0-9])?)""", re.I)),
-    ("CARD", "Possible payment card", re.compile(r"""\b(?:(?:credit|debit)[ _-]+)?card(?:[ _-]*(?:number|no\.?|num))?["']?(?:[ \t]*[:=#][ \t]*|[ \t]+)["']?([0-9](?:[0-9 -]*[0-9])?)""", re.I)),
-    ("CARD_EXPIRY", "Possible card expiry", re.compile(r"""\b(?:exp(?:iry|iration)?(?:[ _-]+date)?|valid[ _-]+thru)["']?(?:[ \t]*[:=][ \t]*|[ \t]+)["']?((?:0?[1-9]|1[0-2])[ \t]*[/-][ \t]*(?:[0-9]{4}|[0-9]{2}))(?![0-9])""", re.I)),
-]
 
 
 class SkillError(ValueError):
     """A safe, user-displayable skill error."""
 
 
-def _digits(value: str) -> str:
-    return re.sub(r"\D", "", value)
-
-
-def _luhn(value: str) -> bool:
-    digits = _digits(value)
-    if not digits:
-        return False
-    total = 0
-    double = False
-    for char in reversed(digits):
-        number = int(char)
-        if double:
-            number *= 2
-            if number > 9:
-                number -= 9
-        total += number
-        double = not double
-    return total % 10 == 0
-
-
-def _validate(rule: str | None, value: str, text: str, start: int) -> bool:
-    if rule == "luhn":
-        digit_count = len(_digits(value))
-        return (9 <= digit_count <= 19) and _luhn(value)
-    if rule == "ssn":
-        digits = _digits(value)
-        return not digits.startswith(("000", "666", "9"))
-    if rule == "phone":
-        before = text[start - 1] if start else ""
-        end = start + len(value)
-        after = text[end] if end < len(text) else ""
-        return not before.isdigit() and not after.isdigit()
-    return True
+class EngineUnavailable(SkillError):
+    """The shared detection engine could not safely process the input."""
 
 
 def _find_matches(text: str, manual: list[str] | None = None) -> list[dict[str, Any]]:
@@ -92,94 +40,59 @@ def _find_matches(text: str, manual: list[str] | None = None) -> list[dict[str, 
         manual = []
     if not isinstance(manual, list) or len(manual) > 100 or any(not isinstance(term, str) for term in manual):
         raise SkillError("Manual terms must be an array of at most 100 strings.")
-    candidates: list[dict[str, Any]] = []
-    for entity_type, label, pattern in CAPTURED_VALUES:
-        for match in pattern.finditer(text):
-            group = next(index for index, value in enumerate(match.groups(), 1) if value)
-            value = match.group(group).rstrip(".'’-") if entity_type == "NAME" else match.group(group)
-            if not value:
-                continue
-            candidates.append({
-                "start": match.start(group),
-                "end": match.start(group) + len(value),
-                "value": value,
-                "type": entity_type,
-                "label": label,
-            })
-    for item in list(candidates):
-        if item["type"] not in {"NAME", "ACCOUNT"}:
-            continue
-        for match in re.finditer(re.escape(item["value"]), text, re.I):
-            before = text[match.start() - 1] if match.start() else ""
-            after = text[match.end()] if match.end() < len(text) else ""
-            if any(char and (char.isalnum() or char == "_" or unicodedata.category(char).startswith("M")) for char in (before, after)):
-                continue
-            candidates.append({
-                "start": match.start(),
-                "end": match.end(),
-                "value": match.group(),
-                "type": item["type"],
-                "label": item["label"],
-            })
-    for entity_type, label, pattern, rule in PATTERNS:
-        for match in pattern.finditer(text):
-            value = match.group(0)
-            if _validate(rule, value, text, match.start()):
-                candidates.append({
-                    "start": match.start(),
-                    "end": match.end(),
-                    "value": value,
-                    "type": entity_type,
-                    "label": label,
-                })
-    lower = text.casefold()
-    for term_value in (manual or []):
-        if not isinstance(term_value, str):
-            continue
-        term = term_value.strip()
-        if not term:
-            continue
-        needle = term.casefold()
-        offset = 0
-        while offset < len(text):
-            start = lower.find(needle, offset)
-            if start < 0:
-                break
-            candidates.append({
-                "start": start,
-                "end": start + len(term),
-                "value": text[start:start + len(term)],
-                "type": "CUSTOM",
-                "label": "Manually selected",
-            })
-            offset = start + max(len(needle), 1)
-    # Keep entire overlapping sensitive ranges, with credentials taking precedence.
-    for entity_type in ("CREDENTIAL", "ACCOUNT", "CARD", "CARD_EXPIRY", "NAME"):
-        i = 0
-        while i < len(candidates):
-            current = candidates[i]
-            if current["type"] == entity_type:
-                j = 0
-                while j < len(candidates):
-                    other = candidates[j]
-                    if j != i and current["start"] < other["end"] and current["end"] > other["start"]:
-                        current["start"] = min(current["start"], other["start"])
-                        current["end"] = max(current["end"], other["end"])
-                        candidates.pop(j)
-                        if j < i:
-                            i -= 1
-                        j = 0
-                    else:
-                        j += 1
-                current["value"] = text[current["start"]:current["end"]]
-            i += 1
-    candidates.sort(key=lambda item: (item["start"], PRIORITY.get(item["type"], 9), -(item["end"] - item["start"])))
-    accepted: list[dict[str, Any]] = []
-    for candidate in candidates:
-        if any(candidate["start"] < item["end"] and candidate["end"] > item["start"] for item in accepted):
-            continue
-        accepted.append(candidate)
-    return sorted(accepted, key=lambda item: item["start"])
+
+    payload = json.dumps({"text": text, "manual": manual}).encode("utf-8")
+    env = os.environ.copy()
+    env.pop("NODE_OPTIONS", None)
+    env.pop("NODE_PATH", None)
+    try:
+        result = subprocess.run(
+            ["node", str(Path(__file__).resolve().with_name("engine_bridge.js"))],
+            input=payload, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            timeout=15, check=False, env=env,
+        )
+    except OSError as exc:
+        raise EngineUnavailable("Veil's detection engine is unavailable. Install Node.js and ensure it is on PATH.") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise EngineUnavailable("Veil's detection engine timed out; no cloaked text was returned.") from exc
+    if result.returncode != 0:
+        raise EngineUnavailable("Veil's detection engine failed; no cloaked text was returned.")
+    try:
+        detected = json.loads(result.stdout.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise EngineUnavailable("Veil's detection engine returned an invalid response.") from exc
+    if not isinstance(detected, list):
+        raise EngineUnavailable("Veil's detection engine returned an invalid response.")
+
+    # JavaScript offsets count UTF-16 code units; the skill API uses Python string offsets.
+    offsets = {0: 0}
+    units = 0
+    for index, character in enumerate(text):
+        units += 2 if ord(character) > 0xFFFF else 1
+        offsets[units] = index + 1
+
+    matches: list[dict[str, Any]] = []
+    last_end = 0
+    for item in detected:
+        if not isinstance(item, dict):
+            raise EngineUnavailable("Veil's detection engine returned an invalid response.")
+        start, end = item.get("start"), item.get("end")
+        entity_type, label = item.get("type"), item.get("label")
+        if (
+            type(start) is not int or type(end) is not int
+            or start not in offsets or end not in offsets
+            or offsets[start] < last_end or offsets[end] <= offsets[start]
+            or not isinstance(entity_type, str) or not entity_type
+            or not isinstance(label, str) or not label
+        ):
+            raise EngineUnavailable("Veil's detection engine returned an invalid response.")
+        python_start, python_end = offsets[start], offsets[end]
+        matches.append({
+            "start": python_start, "end": python_end, "value": text[python_start:python_end],
+            "type": entity_type, "label": label,
+        })
+        last_end = python_end
+    return matches
 
 
 def _utc_now() -> str:

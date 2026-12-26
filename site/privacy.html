@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veil — Privacy</title>
+  <meta name="description" content="How Veil's web app, CLI skills and Chrome extension handle data: locally, in memory, and nowhere else.">
+  <link rel="icon" type="image/png" href="assets/logo-mark.png">
+  <style>
+    :root {
+      --bg: #0b1114; --surface: #101c20; --line: rgba(190,228,218,.14);
+      --text: #e7f1ed; --muted: #9aaea7; --dim: #6c807a;
+      --mint: #b4f1d4; --mint-strong: #79d7ad;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(ellipse at 75% 6%, rgba(36,80,70,.16), transparent 45%), var(--bg); color: var(--text); line-height: 1.6; }
+    main { max-width: 760px; margin: 0 auto; padding: 44px 24px 72px; }
+    a { color: var(--mint-strong); }
+    :focus-visible { outline: 2px solid var(--mint-strong); outline-offset: 3px; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); margin-bottom: 36px; font-weight: 800; font-size: 20px; letter-spacing: -0.04em; }
+    .brand img { border-radius: 10px; }
+    h1 { font-size: clamp(30px, 5vw, 42px); margin: 0 0 8px; letter-spacing: -0.02em; }
+    .updated { color: var(--dim); font-family: ui-monospace, monospace; font-size: 12.5px; margin-bottom: 28px; }
+    h2 { font-size: 19px; margin: 32px 0 8px; }
+    p, li { color: var(--muted); font-size: 15px; }
+    ul { padding-left: 20px; }
+    li { margin: 4px 0; }
+    code { font-family: ui-monospace, monospace; font-size: .9em; color: var(--mint); }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-top: 14px; }
+    .card p { margin: 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--text); }
+    td:first-child { font-family: ui-monospace, monospace; font-size: 12px; color: var(--mint); white-space: nowrap; }
+    footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; display: flex; gap: 20px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="brand" href="./"><img src="assets/logo-mark.png" alt="" width="34" height="34">veil</a>
+    <h1>Privacy, in plain language.</h1>
+    <p class="updated">Applies to the Veil web app, CLI/backend skills, and Chrome extension (v0.1.0) · Last updated: 25 December 2026</p>
+
+    <p>Veil exists to keep sensitive details out of AI model calls. A privacy tool that collected the very data it protects would be worse than useless — so Veil is built to have nothing to collect.</p>
+
+    <h2>What Veil does with your text</h2>
+    <ul>
+      <li><strong>Processes it locally, in memory.</strong> In the extension and web app, detection and cloaking run in your browser tab. In the CLI/backend skills, they run in the local server process on your machine.</li>
+      <li><strong>Cloaks before a model sees it.</strong> Tokenized prompts contain placeholders like <code>[EMAIL_1]</code>. Credentials are permanently replaced with <code>[MASKED_CREDENTIAL]</code> and are never recoverable.</li>
+      <li><strong>Restores only in the tab that cloaked.</strong> The vault mapping originals to tokens lives in tab memory, is discarded when the tab closes, and is never written to disk, storage, or logs.</li>
+    </ul>
+
+    <h2>What is stored</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Where</th><th>What</th></tr></thead>
+        <tbody>
+          <tr><td>extension storage</td><td>Your settings (per-site on/off, warn-before-send, tokenize vs. mask, sensitivity, muted types, custom domains, Shield opt-ins) and simple counters: warnings shown, drafts cloaked, flagged attachments. No prompt text, file names or contents, finding values, or vault contents.</td></tr>
+          <tr><td>extension tab memory</td><td>The session vault and any manually masked terms. Memory only — gone when the tab closes.</td></tr>
+          <tr><td>backend skills (local server)</td><td>Vaults in process memory for 30 minutes by default; audit events record metadata only (action, counts, hashed vault reference) — never raw text or original values.</td></tr>
+          <tr><td>this website</td><td>A static page. The live demo runs Veil’s engine in your browser; text you type into the demo is not sent anywhere. This page loads no third-party trackers.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>What Veil never does</h2>
+    <ul>
+      <li>No accounts, sign-up, or identity tracking.</li>
+      <li>No telemetry, analytics beacons, or advertising identifiers.</li>
+      <li>No network calls from the extension or demo; the web app and skills talk only to a local server bound to your machine (unless you deliberately configure a provider, in which case only cloaked text is forwarded).</li>
+      <li>No sale or sharing of data — there is no data-sharing pipeline to speak of.</li>
+      <li>No access to browsing history, bookmarks, downloads, or sites beyond the supported AI chat origins.</li>
+    </ul>
+
+    <h2>Limits you should know</h2>
+    <p>Veil is pattern-based and works worldwide. It catches known shapes — emails, labelled names/accounts, Luhn-valid cards, IBANs, government IDs across regions (US SSN, Canadian SIN, UK National Insurance/NHS, Spanish DNI, French NIR, Indian PAN/Aadhaar-style, Brazilian CPF), street addresses and postal codes in many formats, phone numbers in North-American and international (+country-code) formats, labelled credentials (in English, German, Spanish and Portuguese) and common key formats — with manual masking for the rest. It can miss unlabeled names and unusual identifiers, and it cannot inspect secrets hidden inside images or encrypted files. Treat Veil as a seatbelt, not a vault: never paste a real credential you cannot rotate.</p>
+    <p>Veil is also a prototype, not a certified compliance control. Its security-readiness checks are configuration self-checks (see <code>./veil security-check</code> in the repo), not a GDPR, PIPEDA/PHIPA, HIPAA, SOC 2 or ISO 27001 certification for any region.</p>
+
+    <h2>Questions</h2>
+    <p>Open an issue on <a href="https://github.com/mihirhbhatt/veil/issues" target="_blank" rel="noreferrer">GitHub</a>. Because Veil has no accounts and stores no prompt data, there is nothing to delete on request — clearing a tab’s vault discards its mapping immediately.</p>
+
+    <footer>
+      <a href="./">Veil home</a>
+      <a href="https://github.com/mihirhbhatt/veil" target="_blank" rel="noreferrer">GitHub ↗</a>
+      <span>Local-first prototype · Use synthetic data in examples</span>
+    </footer>
+  </main>
+</body>
+</html>

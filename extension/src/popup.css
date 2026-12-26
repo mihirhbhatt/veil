@@ -1,0 +1,73 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1114;
+  --surface: #101c20;
+  --line: rgba(190, 228, 218, 0.14);
+  --text: #e7f1ed;
+  --muted: #9aaea7;
+  --dim: #8fa89e;
+  --mint: #b4f1d4;
+  --mint-strong: #79d7ad;
+  --amber: #eccd91;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; width: 318px; padding: 14px;
+  background: radial-gradient(ellipse at 80% 0%, rgba(36, 80, 70, 0.16), transparent 50%), var(--bg);
+  color: var(--text); font-size: 13px; line-height: 1.45;
+}
+header { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+header img { border-radius: 9px; }
+header strong { display: block; font-size: 19px; letter-spacing: -0.04em; line-height: 1; }
+header span { font-size: 8px; letter-spacing: 0.16em; color: var(--dim); font-weight: 700; }
+.version { margin-left: auto; font-size: 10px; color: var(--dim); font-family: ui-monospace, monospace; }
+.site { margin: 10px 0 2px; color: var(--muted); font-size: 12.5px; }
+.site strong { color: var(--text); }
+.detected {
+  margin: 8px 0; padding: 8px 10px; border-radius: 9px; font-size: 12px;
+  border: 1px solid rgba(236, 205, 145, 0.4); background: rgba(236, 205, 145, 0.09); color: var(--amber);
+}
+.detected code { font-family: ui-monospace, monospace; font-size: 11px; }
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 0; border-bottom: 1px solid rgba(190, 228, 218, 0.07); cursor: pointer; font-weight: 600;
+}
+.row input { width: 18px; height: 18px; accent-color: var(--mint-strong); cursor: pointer; }
+fieldset { border: 0; margin: 10px 0 0; padding: 0; }
+legend { font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); padding: 0 0 6px; }
+.radio { display: flex; gap: 9px; align-items: flex-start; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 7px; cursor: pointer; }
+.radio input { margin-top: 2px; accent-color: var(--mint-strong); cursor: pointer; }
+.radio strong { display: block; font-size: 12.5px; }
+.radio small { display: block; color: var(--muted); font-size: 11.5px; }
+.actions { display: grid; gap: 7px; margin-top: 12px; }
+button {
+  border: 1px solid rgba(180, 241, 212, 0.35); background: transparent; color: var(--mint);
+  border-radius: 9px; padding: 8px 12px; font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer;
+}
+button:hover:not(:disabled) { filter: brightness(1.12); }
+button:disabled { opacity: 0.4; cursor: default; }
+#cloakBtn, #restoreBtn { background: rgba(121, 215, 173, 0.14); }
+button.ghost { border-color: var(--line); color: var(--muted); }
+.stats { margin: 10px 0 0; color: var(--dim); font-size: 11.5px; font-family: ui-monospace, monospace; }
+.note { margin: 8px 0 0; color: var(--dim); font-size: 11.5px; }
+nav { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+nav a { color: var(--mint-strong); font-size: 12px; text-decoration: none; font-weight: 600; }
+nav a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--mint-strong); outline-offset: 2px; }
+.dim { color: var(--dim); font-weight: 400; }
+.legend { font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); margin: 12px 0 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0 6px 6px 0; padding: 3px 5px 3px 9px;
+  border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 11.5px;
+}
+.chip button { border: 0; background: none; color: var(--mint); cursor: pointer; font-size: 11px; padding: 2px 6px; border-radius: 999px; }
+.domain-row { display: flex; gap: 7px; }
+.domain-row input {
+  flex: 1; min-width: 0; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+  border-radius: 9px; padding: 8px 10px; font: inherit; font-size: 12.5px;
+}
+.domain-row button { flex: 0 0 auto; }
+.domain-item { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: 12px; color: var(--muted); }
+.domain-item code { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--text); }
+.domain-item button { margin-left: auto; padding: 3px 9px; font-size: 11.5px; }
