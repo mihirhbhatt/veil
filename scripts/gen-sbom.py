@@ -55,7 +55,10 @@ DESCRIPTIONS = {
 
 
 def sha256(path: pathlib.Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    data = path.read_bytes()
+    if b"\r\n" in data:
+        raise ValueError(f"{path} contains CRLF line endings; convert it to LF before generating the SBOM")
+    return hashlib.sha256(data).hexdigest()
 
 
 def main() -> None:

@@ -234,7 +234,8 @@ government agencies:
 - [Security overview](docs/SECURITY-OVERVIEW.md) — data flow,
   permissions, storage inventory, secure development, adoption guidance.
 - [Software Bill of Materials](docs/sbom.cyclonedx.json) — CycloneDX with
-  SHA-256 hashes; regenerate with `python3 scripts/gen-sbom.py`.
+  SHA-256 hashes; regenerate with `python3 scripts/gen-sbom.py`. Inventoried
+  files must use LF line endings so their hashes match Git checkouts.
 - [Supported LLMs](docs/SUPPORTED-LLMS.md) — how model families map to
   the chat hosts Veil watches by default, and how to cover the rest.
 - [AI Safety — Best Practices](docs/AI-SAFETY-BEST-PRACTICES.md) —
