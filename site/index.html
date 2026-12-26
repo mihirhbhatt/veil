@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- ==========================================================================
   Veil — landing page (GitHub Pages: publish the site/ folder)
-  Fully self-contained: inline CSS, inline SVG mark, and Veil's real privacy
+  Inline CSS and Veil's real privacy
   engine inlined between the VEIL_ENGINE markers for the live demo below.
   After editing ../privacy.js run:  node extension/scripts/sync-engine.mjs
   The page makes no third-party requests.
@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Veil — Cloak sensitive data before it reaches AI</title>
   <meta name="description" content="Veil is a local-first Chrome extension and web app that detects emails, cards, credentials, names and government IDs on your device, then replaces them with safe tokens before they reach an AI model. No accounts, no logging, no network calls.">
-  <link rel="icon" type="image/png" href="assets/logo-mark.png">
+  <link rel="icon" type="image/jpeg" href="assets/aimonk1.jpeg">
   <meta property="og:title" content="Veil — Think freely. Share carefully.">
   <meta property="og:description" content="Cloak sensitive data locally before it reaches ChatGPT, Claude or Gemini. Credentials permanently masked. Session-only vault.">
   <meta property="og:type" content="website">
@@ -215,15 +215,103 @@
     footer a { color: #c7d9d1; text-decoration: none; }
     footer a:hover { color: var(--mint); }
     .foot__brand { display: flex; align-items: center; gap: 9px; color: var(--text-dark); font-weight: 800; letter-spacing: -0.03em; }
+
+    /* Shared editorial style with the Veil guide. */
+    :root {
+      --paper: #f5f5f2;
+      --surface: #fff;
+      --text: #222727;
+      --muted: #596462;
+      --border: #d7ddda;
+      --accent: #075c60;
+      --accent-soft: #dff2f0;
+      --mint-strong: #087c7f;
+      --radius: 0px;
+      --shadow: none;
+    }
+    html { scroll-padding-top: 85px; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 15px; line-height: 1.6; }
+    .wrap { max-width: 1248px; }
+    section { padding: 80px 0; }
+    :focus-visible { outline-color: #087c7f; border-radius: 0; }
+    .skip { position: absolute; left: 16px; top: -80px; z-index: 100; padding: 8px 12px; background: #fff; }
+    .skip:focus { top: 10px; }
+    .kicker { color: #075c60; font-size: 11px; }
+    .kicker[style] { text-align: left !important; }
+    .section-title { text-align: left; font-size: clamp(28px, 3vw, 37px); letter-spacing: -.035em; }
+    .section-sub { text-align: left; max-width: 75ch; margin: 0 0 32px; }
+    .btn { border-radius: 0; font-size: 13px; padding: 11px 16px; }
+    .btn--primary { background: #173a3a; color: #fff; border-color: #173a3a; }
+    .btn--primary:hover { background: #075c60; border-color: #075c60; }
+    .btn--ghost, .btn--ghost-light { background: transparent; color: var(--text); border-color: #899491; }
+    .btn--ghost:hover, .btn--ghost-light:hover { background: #fff; color: #075c60; border-color: #087c7f; }
+    .nav { background: rgba(245,245,242,.96); border-bottom: 1px solid var(--border); }
+    .nav__in { min-height: 62px; height: auto; }
+    .nav__brand { color: var(--text); }
+    .nav__brand small { color: var(--muted); }
+    .nav__links { gap: 3px; }
+    .nav__links a { color: var(--text); font-size: 13px; padding: 8px 10px; white-space: nowrap; }
+    .nav__links a:hover { color: #075c60; background: var(--accent-soft); }
+    .nav .btn { color: #fff; }
+    .nav .btn:hover { color: #fff; background: #075c60; }
+    .hero { background: var(--paper); color: var(--text); padding: 70px 0 60px; }
+    .hero__grid { display: block; border-bottom: 1px solid var(--border); padding-bottom: 60px; }
+    .hero__pill { background: none; border: 0; border-radius: 0; color: #075c60; padding: 0; font-weight: 700; font-size: 11px; letter-spacing: .13em; text-transform: uppercase; }
+    .hero h1 { font-size: clamp(42px, 6vw, 68px); font-weight: 750; line-height: 1.03; letter-spacing: -.055em; }
+    .hero h1 .next, .final h2 .next { color: #087c7f; }
+    .hero p.lede { max-width: 75ch; color: var(--muted); font-size: 17px; line-height: 1.65; }
+    .hero p.lede strong { color: var(--text); }
+    .hero p.lede code { color: #075c60; }
+    .hero__chips { color: var(--muted); font-size: 11px; }
+    .hero__chips b { color: var(--text); }
+    .mock { display: none; }
+    .demo-card, .card, .verify, .detects, .table-wrap, details.faq { border-radius: 0; box-shadow: none; }
+    .card, .verify { padding: 24px; }
+    .card:hover { border-color: #85b7b2; }
+    .card h3 { letter-spacing: -.02em; }
+    .feat-icon { border-radius: 0; background: var(--accent-soft); }
+    .feat-icon svg { stroke: #075c60; }
+    textarea.demo-input, .safe-out { border-radius: 0; }
+    .finding, .chip { border-radius: 0; }
+    .band, .eco { border-radius: 0; background: #e5f2ef; border: 1px solid #c8dfd9; color: var(--text); box-shadow: none; }
+    .band .kicker, .eco .kicker { color: #075c60; }
+    .band p, .eco p { color: #3e5955; }
+    .band__check { background: #fff; border-color: #c8dfd9; border-radius: 0; }
+    .band__check::before { color: #075c60; }
+    .eco pre { border-radius: 0; background: #173a3a; color: #e5f3ef; }
+    .eco pre .c { color: #b1d1cb; }
+    th { background: #173a3a; }
+    .honest { border-radius: 0; background: #e8f4f2; border: 0; border-left: 3px solid #087c7f; }
+    .sites-line { text-align: left; }
+    .final { background: #e5f2ef; color: var(--text); text-align: left; border-top: 1px solid #c8dfd9; }
+    .final p { color: var(--muted); margin: 0 0 28px; }
+    .final__meta { margin-top: 16px !important; }
+    footer { background: var(--paper); color: var(--muted); border-color: var(--border); }
+    footer a, .foot__brand { color: var(--text); }
+    footer a:hover { color: #075c60; }
+    @media (max-width: 860px) {
+      .nav__in { align-items: flex-start; flex-direction: column; gap: 0; padding-top: 12px; }
+      .nav__links { width: 100%; overflow-x: auto; padding: 5px 0 8px; }
+      .nav__links a:not(.btn) { display: block; }
+      html { scroll-padding-top: 120px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding-inline: 16px; }
+      .hero { padding: 55px 0 48px; }
+      .hero__grid { padding-bottom: 45px; }
+      section { padding: 60px 0; }
+      .band, .eco { padding: 26px 20px; }
+    }
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
 
   <!-- ======================= NAV ======================= -->
-  <nav class="nav">
+  <nav class="nav" aria-label="Main navigation">
     <div class="wrap nav__in">
       <a class="nav__brand" href="#top" aria-label="Veil home">
-        <svg class="mark" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#101c20"/><path d="M64 18 L102 31 V59 C102 83.5 86.5 100.5 64 110 C41.5 100.5 26 83.5 26 59 V31 Z" fill="none" stroke="#b4f1d4" stroke-width="6" stroke-linejoin="round"/><path d="M44 65.5 L58 79.5 L86 49" fill="none" stroke="#79d7ad" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <img class="mark" src="assets/aimonk1.jpeg" alt="">
         <span>veil<small>PRIVATE AI, EVERYWHERE</small></span>
       </a>
       <div class="nav__links">
@@ -238,16 +326,18 @@
     </div>
   </nav>
 
+  <main id="main">
   <!-- ======================= HERO ======================= -->
   <header class="hero" id="top">
     <div class="wrap hero__grid">
       <div>
-        <span class="hero__pill">● Local-first · Chrome extension + web app + CLI</span>
+        <span class="hero__pill">Local-first tools for working with AI</span>
         <h1>Think freely.<br><span class="next">Share carefully.</span></h1>
         <p class="lede">Veil watches the message box on ChatGPT, Claude, Gemini, Perplexity, Copilot, DeepSeek, Qwen, Meta AI, Grok, Mistral, Poe, HuggingChat, Kimi, LMArena, Doubao and You.com. It catches emails, cards, credentials, names and government IDs <strong>on your device</strong>, then replaces them with safe tokens like <code>[EMAIL_1]</code> — so the AI sees the shape of your request, never the secret.</p>
         <div class="hero__ctas">
           <a class="btn btn--primary" href="#install">Get Veil for Chrome</a>
           <a class="btn btn--ghost-light" href="#demo">Try the live cloak demo ↓</a>
+          <a class="btn btn--ghost-light" href="get-started.html">Browser &amp; CLI guide ↗</a>
         </div>
         <p class="hero__chips"><b>No network calls</b> · Session-only vault · <b>Credentials permanently masked</b> · IDs &amp; phones: US · Canada · UK · EU · India · Brazil · No account</p>
       </div>
@@ -616,10 +706,11 @@ python3 server.py   <span class="c"># → http://127.0.0.1:8000</span></pre>
     </div>
   </section>
 
+  </main>
   <footer>
     <div class="wrap foot__in">
       <span class="foot__brand">
-        <svg class="mark" style="width:24px;height:24px" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#101c20"/><path d="M64 18 L102 31 V59 C102 83.5 86.5 100.5 64 110 C41.5 100.5 26 83.5 26 59 V31 Z" fill="none" stroke="#b4f1d4" stroke-width="6" stroke-linejoin="round"/><path d="M44 65.5 L58 79.5 L86 49" fill="none" stroke="#79d7ad" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <img class="mark" style="width:24px;height:24px" src="assets/aimonk1.jpeg" alt="">
         veil
       </span>
       <nav class="foot__links" aria-label="Footer">
